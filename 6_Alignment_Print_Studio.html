@@ -1234,10 +1234,8 @@ body {
         }
     </style>
 
-    <style id="pageOrientationStyle">
-        @media print { @page { size: A4 portrait; margin: 15mm; } }
-    
-        /* v34.4 PWA & Touch Target Patch */
+        <style id="suiteExtraStyles">
+/* v34.4 PWA & Touch Target Patch */
         html, body { overscroll-behavior: none; }
         @view-transition { navigation: auto; }
         ::view-transition-old(root) { animation: 90ms cubic-bezier(0.4, 0, 1, 1) both fade-out; }
@@ -1366,7 +1364,182 @@ input[type="submit"]:disabled:active {
         background-color: #ffffff !important;
     }
 }
-</style>
+    </style>
+
+    <style id="pageOrientationStyle">
+        @media print { @page { size: A4 portrait; margin: 15mm; } }
+    </style>
+
+    <style id="printMasterFix">
+        /* === App 6: A4実寸WYSIWYGプレビュー & 自動フィットツールバー === */
+        .preview-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 18px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            font-size: 12px;
+        }
+        .preview-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: bold;
+            color: var(--text-muted);
+        }
+        .preview-status.status-ok {
+            color: #1e8449;
+        }
+        .preview-status.status-warn {
+            color: #c0392b;
+        }
+        .btn-autofit {
+            background: #ffffff;
+            color: var(--primary);
+            border: 1px solid var(--border-color);
+            padding: 6px 14px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 36px;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .btn-autofit:hover {
+            background: #eef2f5;
+            border-color: var(--primary);
+        }
+        .btn-autofit.needs-fit {
+            background: #e67e22;
+            color: #ffffff;
+            border-color: #d35400;
+            box-shadow: 0 2px 6px rgba(230, 126, 34, 0.28);
+        }
+        .btn-autofit.needs-fit:hover {
+            filter: brightness(1.06);
+        }
+
+        /* A4実寸プレビュー（余白15mm込: 縦210mm / 横297mm） */
+        .preview-panel-body {
+            display: block;
+            overflow-x: auto;
+            padding: 24px;
+            background: #e5e7eb;
+        }
+        .paper-preview {
+            box-sizing: border-box;
+            width: 210mm;
+            min-height: 297mm;
+            max-width: none;
+            padding: 15mm;
+            margin: 0 auto;
+            background: #ffffff;
+            border: none;
+            border-radius: 2px;
+            box-shadow: 0 0 0 1px var(--border-color), 0 10px 30px rgba(0,0,0,0.1);
+            overflow-x: auto;
+            position: relative;
+        }
+        .paper-preview.landscape {
+            width: 297mm;
+            min-height: 210mm;
+        }
+        .paper-preview.has-overflow {
+            box-shadow: 0 0 0 2px #e74c3c, 0 10px 30px rgba(0,0,0,0.12);
+        }
+        /* 印刷カットオフ位置（右余白15mm境界）の赤い破線ガイド（画面表示のみ） */
+        .paper-preview.has-overflow::after {
+            content: '';
+            position: absolute;
+            top: 15mm;
+            bottom: 15mm;
+            left: calc(210mm - 15mm);
+            border-left: 2px dashed rgba(231, 76, 60, 0.75);
+            pointer-events: none;
+        }
+        .paper-preview.landscape.has-overflow::after {
+            left: calc(297mm - 15mm);
+        }
+        .alignment-block {
+            width: max-content;
+            min-width: 100%;
+        }
+
+        /* === 印刷時マスター統合ルール（最末尾カスケード確定） === */
+        @media print {
+            html,
+            body,
+            body.app-mode,
+            .main-wrapper,
+            body.has-pinned-sidebar .main-wrapper,
+            .content-area,
+            .main-content,
+            .control-panel.preview-panel,
+            .preview-panel-body,
+            .paper-preview,
+            .paper-preview.landscape,
+            .paper-preview.has-overflow {
+                background: #ffffff !important;
+                background-color: #ffffff !important;
+                background-image: none !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                overflow: visible !important;
+                display: block !important;
+                position: static !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                outline: none !important;
+                transform: none !important;
+                animation: none !important;
+                opacity: 1 !important;
+            }
+            .paper-preview,
+            .paper-preview.landscape {
+                width: 100% !important;
+                max-width: none !important;
+            }
+            .paper-preview::after,
+            .paper-preview.has-overflow::after,
+            .paper-preview.landscape.has-overflow::after {
+                display: none !important;
+                content: none !important;
+            }
+            .alignment-block {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+                overflow: visible !important;
+                background: transparent !important;
+                width: auto !important;
+                min-width: 0 !important;
+            }
+            .no-print,
+            .sidebar,
+            .sidebar-overlay,
+            .header-container,
+            .footer,
+            #toast,
+            .custom-tooltip,
+            .rationale-text,
+            .modal-overlay,
+            #mobile-warning-overlay,
+            .preview-toolbar {
+                display: none !important;
+                visibility: hidden !important;
+            }
+        }
+    </style>
 
 </head>
 <body class="app-mode no-select-ui">
@@ -1626,6 +1799,15 @@ input[type="submit"]:disabled:active {
 
     <div class="control-panel preview-panel">
         <h2 class="no-print">Ⅱ. 印刷プレビュー (A4用紙イメージ)</h2>
+        <div class="preview-toolbar no-print" id="previewToolbar">
+            <div class="preview-status" id="previewStatusText">
+                アライメントデータを入力するとA4実寸（余白15mm）でプレビュー表示されます
+            </div>
+            <button type="button" class="btn-autofit" id="autoFitBtn" onclick="autoFitFontSize()" data-tooltip="現在のA4用紙の向き（余白15mm）に配列全体が切れない最大文字サイズへ自動調整します">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+                用紙幅に自動調整
+            </button>
+        </div>
         <div class="control-panel-body preview-panel-body">
             <div class="paper-preview" id="printArea"></div>
         </div>
@@ -1803,6 +1985,7 @@ input[type="submit"]:disabled:active {
         } catch (e) {
             console.warn('一時保存の復元に失敗しました:', e);
         }
+        updateOrientation();
         renderText();
     });
 
@@ -1942,6 +2125,94 @@ input[type="submit"]:disabled:active {
             });
         }
         printArea.innerHTML = html;
+        checkPreviewOverflow();
+    }
+
+    function getPrintableWidthPx() {
+        const cs = window.getComputedStyle(printArea);
+        const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+        return Math.max(0, printArea.clientWidth - padX);
+    }
+
+    function getMaxBlockWidthPx() {
+        const blocks = printArea.querySelectorAll('.alignment-block');
+        let maxW = 0;
+        blocks.forEach(block => {
+            const w = block.scrollWidth;
+            if (w > maxW) maxW = w;
+        });
+        return maxW;
+    }
+
+    function checkPreviewOverflow() {
+        const statusEl = document.getElementById('previewStatusText');
+        const fitBtn = document.getElementById('autoFitBtn');
+        const blocks = printArea.querySelectorAll('.alignment-block');
+        const checkedRadio = document.querySelector('input[name="orientation"]:checked');
+        const isLandscape = checkedRadio && checkedRadio.value === 'landscape';
+        const paperLabel = isLandscape ? 'A4横（印刷幅 267mm）' : 'A4縦（印刷幅 180mm）';
+        const paperWidthMm = isLandscape ? 267 : 180;
+
+        if (!blocks.length) {
+            printArea.classList.remove('has-overflow');
+            if (statusEl) {
+                statusEl.className = 'preview-status';
+                statusEl.textContent = `${paperLabel} — アライメントデータを入力するとA4実寸でプレビュー表示されます`;
+            }
+            if (fitBtn) fitBtn.classList.remove('needs-fit');
+            return;
+        }
+
+        const printablePx = getPrintableWidthPx();
+        const maxBlockPx = getMaxBlockWidthPx();
+        const pxPerMm = printablePx > 0 ? (printablePx / paperWidthMm) : 3.7795;
+        const maxBlockMm = (maxBlockPx / pxPerMm).toFixed(1);
+        // 印刷エンジン（CoreText/Skia）の微差を見込み 1.5% の安全マージンを設定
+        const isOverflow = maxBlockPx > printablePx * 0.985;
+
+        printArea.classList.toggle('has-overflow', isOverflow);
+        if (fitBtn) fitBtn.classList.toggle('needs-fit', isOverflow);
+
+        if (statusEl) {
+            if (isOverflow) {
+                statusEl.className = 'preview-status status-warn';
+                statusEl.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg> ${paperLabel} をはみ出しています（最長行: 約${maxBlockMm}mm）— 右端が印刷時に切れます`;
+            } else {
+                statusEl.className = 'preview-status status-ok';
+                statusEl.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg> ${paperLabel} に収まっています（最長行: 約${maxBlockMm}mm）`;
+            }
+        }
+    }
+
+    function autoFitFontSize() {
+        const blocks = printArea.querySelectorAll('.alignment-block');
+        if (!blocks.length) {
+            showToast('先にアライメントデータを入力してください', 'warning');
+            return;
+        }
+        const printablePx = getPrintableWidthPx();
+        const targetPx = printablePx * 0.98;
+        let bestSize = null;
+
+        for (let size = 14.0; size >= 4.0 - 0.001; size -= 0.5) {
+            const ptStr = size.toFixed(1) + 'pt';
+            blocks.forEach(b => { b.style.fontSize = ptStr; });
+            if (getMaxBlockWidthPx() <= targetPx) {
+                bestSize = size;
+                break;
+            }
+        }
+
+        const slider = document.getElementById('fontSize');
+        if (bestSize === null) {
+            if (slider) slider.value = '4';
+            updateFontSize(4.0);
+            showToast('最小サイズ(4.0pt)でも用紙幅を超えています。用紙を「横 (A4)」に変更してください', 'warning');
+        } else {
+            if (slider) slider.value = bestSize.toFixed(1);
+            updateFontSize(bestSize);
+            showToast(`用紙幅に合わせて文字サイズを ${bestSize.toFixed(1)}pt に自動調整しました`, 'success');
+        }
     }
 
     function updateFontSize(value) {
@@ -1952,12 +2223,18 @@ input[type="submit"]:disabled:active {
         blocks.forEach(block => {
             block.style.fontSize = currentFontSize;
         });
+        checkPreviewOverflow();
     }
 
     function updateOrientation() {
-        const orientation = document.querySelector('input[name="orientation"]:checked').value;
+        const checkedRadio = document.querySelector('input[name="orientation"]:checked');
+        const orientation = checkedRadio ? checkedRadio.value : 'portrait';
         styleTag.innerHTML = `@media print { @page { size: A4 ${orientation}; margin: 15mm; } }`;
+        printArea.classList.toggle('landscape', orientation === 'landscape');
+        checkPreviewOverflow();
     }
+
+    window.addEventListener('resize', checkPreviewOverflow);
 
     const demoText = `CLUSTAL formatted alignment by DNA Alignment Studio v3.14 (Bio-Edu Suite)
 
