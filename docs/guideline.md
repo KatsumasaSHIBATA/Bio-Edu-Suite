@@ -207,7 +207,7 @@ UIテキスト、ラベル、プレースホルダー、`.rationale-text`、`.be
 ## **17. トークン極限圧縮＆ハルシネーション物理防止アーキテクチャ**
 
 * **モデル・ルーティング＆2トラック運用（Track A / Track B）の正本**: **`docs/workflow.md`（第1章・第3章）** を唯一の正本として参照すること（本ファイルでの重複記載は廃止）。
-* **トークン圧縮・保護12大プロトコル**: **docs/workflow.md（第2章3）**（スリム化後の WORKFLOW_MD では第2章3に繰り上がっているため） に定義された全12項目（キャッシュ、ポインタ参照、Planモード `search_files` 先行、生ログWeb受容、厳格ルーティング、ワンショットClear、骨格化、Batch API、XML化、巨大データ切り詰め、AST抽出、Python/ローカル処理＆憲法自動監査Gate 5）を遵守する。
+* **トークン圧縮・保護12大プロトコル**: **`docs/workflow.md`（第2章3）** に定義された全12項目（キャッシュ、ポインタ参照、Planモード `search_files` 先行、生ログWeb受容、厳格ルーティング、ワンショットClear、骨格化、Batch API、XML化、巨大データ切り詰め、AST抽出、Python/ローカル処理＆憲法自動監査Gate 5）を遵守する。
 * **クレジット安全＆防壁**: Google AI StudioのUsage Limits/Budget Alerts有効化、および `AGENTS.md`＝`CLAUDE.md`＝`.clinerules` の完全ミラー同期を `master_compliance_audit.py`（Gate 5）で常時自動監視する。
 
 ---
