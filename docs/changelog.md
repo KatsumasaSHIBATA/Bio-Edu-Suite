@@ -2,6 +2,9 @@
 
 ## **【改訂・サルベージ履歴】**
 
+* **v39.0 (2026-12-29):** Instruction v39.0（精度重視マルチLLMルーティング）の法制化および全憲法ファイル（`docs/instruction.md`, `docs/workflow.md` v5.16, `docs/guideline.md`, `AGENTS.md`, `CLAUDE.md`, `.clinerules`）の完全同期。
+  - [Web司令塔デュアルモード移行]: Web版Geminiの新UIに合わせ、前衛頭脳を `Neon`（思考レベル：低〜標準、超軽微は `Helium` 可）、後衛頭脳を `Neon`（思考レベル：高）へ刷新。
+  - [Cline精度重視ルーティング導入]: Level 0を `gemini-4-hydrogen`（`Reasoning Effort: None`）、Level 1〜2昇格を `gemini-4-carbon`（`Reasoning Effort: Low`）、Level 3別脳セカンドオピニオンを `claude-sonnet-5-6`、Level 4最終奥義を `claude-opus-5-6` へ刷新し、Plan/Act分離設定OFF維持および別プロバイダー切替時のチャットClear物理遮断を明文化。
 * **v38.1 (2026-10-17):** Pythonスクリプト駆動型改修におけるハイブリッド実行プロトコル（手動コピペ実行［第一推奨・APIコスト完全0円］＆ Cline無人実行の二重化）の法制化。
   - [完全0円・手動コピペ実行の第一推奨化]: Web側司令塔が100%完成形のPythonスクリプトを出力している場合、VS Code上でスクリプトファイルを手動作成・コピペし、ターミナルで直叩きするルートを第一推奨とする。これによりClineのAPIコスト（トークン消費）を正真正銘の完全0円に抑え、APIレート制限・通信遮断リスクを物理排除する。
   - [二段構えのハイブリッド運用]: 完全無人化を望む場合や半自動で完結させたい場合は、Level 0 (gemini-3.6-flash) によるCline実行を選択可能とする二重構造を法制化。

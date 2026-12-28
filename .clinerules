@@ -1,22 +1,25 @@
-# Bio-Edu Suite - Universal AI Agent Rules (v38.2 Pure Integrated Standard)
+# Bio-Edu Suite - Universal AI Agent Rules (v39.0 Pure Integrated Standard)
 
-本ファイル（`CLAUDE.md` / `AGENTS.md` / `.clinerules`）は、Bio-Edu Suite プロジェクトに接続されるすべてのAIエージェント（Cline, Claude, Gemini, Ollama / Qwen等）が絶対遵守すべき実行憲法である。実装・改修時は `docs/guideline.md` (v38.2) および `docs/workflow.md` (v5.15) を唯一の正解基準（Single Source of Truth）として厳格に適用すること。
+本ファイル（`CLAUDE.md` / `AGENTS.md` / `.clinerules`）は、Bio-Edu Suite プロジェクトに接続されるすべてのAIエージェント（Cline, Claude, Gemini, Ollama / Qwen等）が絶対遵守すべき実行憲法である。実装・改修時は `docs/guideline.md` (v39.0) および `docs/workflow.md` (v5.16) を唯一の正解基準（Single Source of Truth）として厳格に適用すること。
 
 ---
 
-## 0. マルチLLMルーティング＆コンテキスト遮断規律
-- **Level 0（標準無人巡航）**: `gemini-3.6-flash`（リカバリー試行は最大1回まで）。
-- **Level 1〜2（ファストフェイル昇格）**: `gemini-3.8-flash`。Level 0で1回失敗時、または長考ループの兆候がある場合は即座に昇格させ一撃で完了させる。
-- **Level Local（オフライン・制限時安全弁）**: `Ollama` (`qwen2.5-coder:32b`)。1ファイル・1関数のマイクロタスク限定。
-- **Level 4（緊急外科手術）**: `Claude 3.7 Sonnet`。複雑なモジュール競合やD3.js描画問題の解決にのみ単一ファイル限定で召喚し、完了後は即座にLevel 0へ復帰する。
-- **雪だるま式課金の物理遮断**: 上位モデルや別プロバイダーへ切り替える際、および1タスク完了（Case A）・白紙撤回（Case C）時は、**必ずチャット履歴をClear（新規タスク作成）**してから実行すること。
+## 0. マルチLLMルーティング＆コンテキスト遮断規律 (Instruction v39.0)
+- **Plan/Act分離設定**: Clineの `Use different models for Plan and Act modes` は原則 **OFF** 維持とする。
+- **Level 0（標準精度巡航・常用）**: Google Gemini `gemini-4-hydrogen`（$1.50/$7.50 per 1M / `Reasoning Effort: None` 既定 / リカバリー試行は最大1回まで）。
+- **Level 1〜2（ファストフェイル昇格・難所パッチ）**: Google Gemini `gemini-4-carbon`（$4.00/$20.00 per 1M / `Reasoning Effort: Low` 推奨）。Level 0で1回失敗時・長考ループ兆候・複雑D3.js/DOM操作時に継続チャットのまま即昇格させ一撃で完了させる（高単価のため1タスク完結・長考即遮断を徹底）。
+- **Level Local（オフライン・制限時安全弁）**: `Ollama` (`qwen2.5-coder:32b`)。1ファイル・1関数のマイクロタスク限定（完了後の復帰先は `gemini-4-hydrogen` / `Reasoning Effort: None`）。
+- **Level 3（外科手術・別脳セカンドオピニオン）**: Anthropic API `claude-sonnet-5-6`（$2.00/$10.00 per 1M / Cache読込 $0.10）。Gemini系で堂々巡りした際の視座切替・D3.js競合修正に単一ファイル限定で召喚。
+- **Level 4（緊急脳外科手術・最終奥義）**: Anthropic API `claude-opus-5-6`（$4.00/$20.00 per 1M / Cache読込 $0.20）。モジュール崩壊等の最終切り札として単一ファイル限定で召喚（※生物学文脈での安全フィルタ誤検知時は `claude-sonnet-5-6` または `gemini-4-carbon` へ即戻し）。
+- **雪だるま式課金の物理遮断**: 別プロバイダー（Level 3 `claude-sonnet-5-6` / Level 4 `claude-opus-5-6` 等）へ切り替える際、および1タスク完了（Case A）・白紙撤回（Case C）時は、**必ずチャット履歴をClear（新規タスク作成）**してから実行し、外科手術完了後は即座に Level 0（`gemini-4-hydrogen` / `Reasoning Effort: None`）へ復帰すること。
 
 ---
 
 ## 1. 破壊なき進化 (Zero-Modification) とコア資産保護
 - **勝手なリファクタリングの絶対禁止**: 既存のHTML構造、CSSレイアウト、D3.js等の描画・アニメーションロジック、および計算アルゴリズムは、**明示的な指示がない限り1文字も変更・近代化・整形してはならない**。指定箇所への最小限の差分（Diff）パッチ適用のみを行うこと。
 - **教育的ハリボテ（計算偽装）の禁止**: 60fpsの滑らかさを優先して裏側の数理・確率モデルを固定値や簡易モック式で偽装することを固く禁ずる。事前一括計算（プレキャッシュ）等で本物のモデル（`lib/bio_math_engine.js` 等）を回すこと。
-- **MVC分離基準（- **コア資産ホワイトリスト保護**: ルート直下の全アプリHTML、`lib/`、`js/`、`docs/` を勝手に削除・リネームしてはならない。
+- **MVC分離基準**: 重い数学計算やデータ処理ロジックは各HTML内に直書きせず `lib/bio_math_engine.js` へ集約する。
+- **コア資産ホワイトリスト保護**: ルート直下の全アプリHTML、`lib/`、`js/`、`docs/` を勝手に削除・リネームしてはならない。
 
 ---
 
