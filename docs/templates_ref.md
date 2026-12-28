@@ -238,7 +238,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function openFeedbackForm() {
-    const baseUrl = "[https://docs.google.com/forms/d/e/YOUR_FORM_ID/viewform](https://docs.google.com/forms/d/e/YOUR_FORM_ID/viewform)";
+    const baseUrl = "https://docs.google.com/forms/d/e/YOUR_FORM_ID/viewform";
     const appName = document.title;
     window.open(`${baseUrl}?entry.12345678=${encodeURIComponent(appName)}`, '_blank');
 }
