@@ -3,11 +3,11 @@
 """
 Bio-Edu Suite 統合コンプライアンス診断システム (master_compliance_audit.py)
 【100% 読み取り専用】
-- DOM外箱構造（.footer 等）およびシステムモーダルは未加工HTML（raw_content）で直接検証
-- コメントブロック (/* ... */, <!-- ... -->) を行番号保持の上で安全に除外し、コード行のみを走査
-- 日本学術会議（2025年版）重要用語規格およびガイドライン v38.2 への完全適合度を診断
+- 【1】全18画面 HTMLファイル診断（2025年版用語・絵文字・外箱DOM・v38.2フッター・モーダル・禁止通信）
+- 【2】共通JSモジュール診断
+- 【3】恒久保護アセット（聖域）維持確認
+- 【4】憲法・ドキュメント整合性 自動監査ゲート（Gate 5: 3層SSOTミラー一致・行数肥大化・版数同期・ゾンビ規定スキャン）
 """
-import os
 import re
 import sys
 from pathlib import Path
@@ -67,7 +67,51 @@ ALLOWED_SYMBOLS = set(
     "ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ"
 )
 
-def find_decorative_emojis(text):
+# Gate 5: 憲法整合性監査定義
+CONSTITUTION_REQUIRED_FILES = [
+    "AGENTS.md",
+    "CLAUDE.md",
+    ".clinerules",
+    "docs/guideline.md",
+    "docs/workflow.md",
+    "docs/instruction.md",
+    "docs/templates_ref.md",
+    "docs/changelog.md",
+]
+
+CONSTITUTION_MIRROR_FILES = ["AGENTS.md", "CLAUDE.md", ".clinerules"]
+CONSTITUTION_VERSION_SYNC_FILES = [
+    "AGENTS.md",
+    "docs/guideline.md",
+    "docs/instruction.md",
+    "docs/templates_ref.md",
+]
+CONSTITUTION_ACTIVE_SCAN_FILES = [
+    "AGENTS.md",
+    "CLAUDE.md",
+    ".clinerules",
+    "docs/guideline.md",
+    "docs/workflow.md",
+    "docs/instruction.md",
+    "docs/templates_ref.md",
+]
+AGENTS_MAX_LINES = 120
+
+CONSTITUTION_ZOMBIE_PATTERNS = [
+    (r"gemini-3\.6-flash", "旧モデル名残存: gemini-3.6-flash"),
+    (r"gemini-3\.8-flash", "旧モデル名残存: gemini-3.8-flash"),
+    (r"gemini-3\.1-pro-preview", "旧モデル名残存: gemini-3.1-pro-preview"),
+    (r"Claude 3\.7", "旧モデル名残存: Claude 3.7"),
+    (r"4 Argon", "旧モデル名残存: 4 Argon"),
+    (r"scripts/archive/", "廃止済み退避先規定の残存: scripts/archive/"),
+    (r"全14アプリ", "旧画面数表記の残存: 全14アプリ（全18画面/複数画面へ統一）"),
+    (r"[\"\']\[https?://", "コード内へのMarkdownリンク構文混入"),
+]
+
+AGENTS_FORBIDDEN_BUTTON_EMOJIS = ["☁", "📥", "👑", "📖"]
+
+
+def find_decorative_emojis(text: str):
     found = []
     for ch in text:
         if ch in ALLOWED_SYMBOLS:
@@ -77,10 +121,10 @@ def find_decorative_emojis(text):
             found.append(ch)
     return list(dict.fromkeys(found))
 
+
 def scan_html_file(filepath: Path):
     raw_content = filepath.read_text(encoding="utf-8", errors="ignore")
 
-    # コメントブロックを行番号保持の空行置換
     def repl_newlines(m):
         return "\n" * m.group(0).count("\n")
 
@@ -104,32 +148,26 @@ def scan_html_file(filepath: Path):
                 in_references = False
             continue
 
-        # Gate 1: 用語規格
         for pat, desc in FORBIDDEN_TERMS:
             if re.search(pat, stripped):
                 findings.append((line_no, "Gate1:用語", desc, raw_lines[line_no - 1][:80]))
 
-        # Gate 2: 装飾絵文字
         emojis = find_decorative_emojis(stripped)
         if emojis:
             findings.append((line_no, "Gate2:絵文字", f"絵文字残存: {' '.join(emojis)}", raw_lines[line_no - 1][:80]))
 
-        # Gate 2: data-tooltip未移行の title 属性（<svg> 内の <title> は除外）
         if "<svg" not in stripped and re.search(r"<(?:button|span|div|a|input|select)[^>]*?\stitle=", stripped):
             findings.append((line_no, "Gate2:title属性", "data-tooltip未移行のtitle属性", raw_lines[line_no - 1][:80]))
 
-        # Gate 2: ネイティブ alert()
         if re.search(r"(?<![a-zA-Z0-9_.\$])alert\s*\(", stripped):
             findings.append((line_no, "Gate2:alert", "ネイティブ alert() の使用", raw_lines[line_no - 1][:80]))
 
-        # Gate 4: 自動クラウド通信・禁止イベント
         for forbidden in ["onSnapshot", "bio_edu_request_save", "beforeunload"]:
             if forbidden in stripped:
                 findings.append((line_no, "Gate4:通信/イベント", f"禁止キーワード: {forbidden}", raw_lines[line_no - 1][:80]))
 
-    # Gate 3: 外箱DOM & フッター版数（raw_content で直接走査）
     for req_cls in ["sidebar", "main-wrapper", "header-container", "footer"]:
-        if f'class="{req_cls}"' not in raw_content and f' {req_cls}' not in raw_content:
+        if f'class="{req_cls}"' not in raw_content and f" {req_cls}" not in raw_content:
             findings.append((0, "Gate3:外箱DOM", f".{req_cls} クラスの欠落", "DOM構造確認"))
 
     if "Bio-Edu Suite v38.2" not in raw_content:
@@ -137,12 +175,12 @@ def scan_html_file(filepath: Path):
         current_v = ver_m.group(0) if ver_m else "表記なし"
         findings.append((0, "Gate3:フッター版数", f"版数不一致: {current_v} (期待値: v38.2)", "フッター表記"))
 
-    # Gate 4: システム必須モーダル要素（raw_content で直接走査）
     for req_id in ["confirmModal", "accountModal", "manualCloudSaveBtn", "manualCloudLoadBtn", "presetImportSection", "teacherPresetSection"]:
         if f'id="{req_id}"' not in raw_content and f"id='{req_id}'" not in raw_content:
             findings.append((0, "Gate4:モーダル要素", f"必須要素 #{req_id} の欠落", "モーダル構造"))
 
     return findings
+
 
 def scan_js_files():
     js_findings = {}
@@ -159,8 +197,8 @@ def scan_js_files():
 
         def repl_newlines(m):
             return "\n" * m.group(0).count("\n")
-        sanitized = re.sub(r"/\*[\s\S]*?\*/", repl_newlines, raw_text)
 
+        sanitized = re.sub(r"/\*[\s\S]*?\*/", repl_newlines, raw_text)
         lines = sanitized.splitlines()
         raw_lines = raw_text.splitlines()
         f_list = []
@@ -184,6 +222,59 @@ def scan_js_files():
         if f_list:
             js_findings[str(jp.relative_to(ROOT))] = f_list
     return js_findings
+
+
+def scan_constitution_ssot():
+    issues = []
+
+    # 5-1. 必須ファイル存在確認
+    for rel in CONSTITUTION_REQUIRED_FILES:
+        if not (ROOT / rel).exists():
+            issues.append((rel, 0, "Gate5:欠落", f"必須憲法ファイルが存在しません: {rel}"))
+
+    # 5-2. AGENTS.md / CLAUDE.md / .clinerules 完全ミラー一致 & 行数上限
+    agents_path = ROOT / "AGENTS.md"
+    if agents_path.exists():
+        agents_text = agents_path.read_text(encoding="utf-8", errors="ignore")
+        line_cnt = len(agents_text.splitlines())
+        if line_cnt > AGENTS_MAX_LINES:
+            issues.append(("AGENTS.md", 0, "Gate5:肥大化", f"行数超過: {line_cnt}行 (上限: {AGENTS_MAX_LINES}行)"))
+        for mirror in CONSTITUTION_MIRROR_FILES[1:]:
+            mp = ROOT / mirror
+            if mp.exists() and mp.read_text(encoding="utf-8", errors="ignore") != agents_text:
+                issues.append((mirror, 0, "Gate5:ミラー不一致", f"AGENTS.md と内容が一致しません（同期が必要）"))
+
+    # 5-3. 主要憲法4ファイルのバージョン同期チェック
+    detected_versions = {}
+    for rel in CONSTITUTION_VERSION_SYNC_FILES:
+        p = ROOT / rel
+        if not p.exists():
+            continue
+        first_line = p.read_text(encoding="utf-8", errors="ignore").splitlines()[0] if p.stat().st_size > 0 else ""
+        m = re.search(r"v(\d+\.\d+)", first_line)
+        detected_versions[rel] = f"v{m.group(1)}" if m else "未検出"
+    unique_vers = set(detected_versions.values())
+    if len(unique_vers) > 1 or "未検出" in unique_vers:
+        detail = ", ".join(f"{k}={v}" for k, v in detected_versions.items())
+        issues.append(("憲法版数同期", 0, "Gate5:版数不整合", f"ファイル間で版数が一致しません ({detail})"))
+
+    # 5-4. 現役憲法ファイルのゾンビ規定・破損構文・旧絵文字スキャン
+    for rel in CONSTITUTION_ACTIVE_SCAN_FILES:
+        p = ROOT / rel
+        if not p.exists():
+            continue
+        lines = p.read_text(encoding="utf-8", errors="ignore").splitlines()
+        for idx, line in enumerate(lines, start=1):
+            for pat, desc in CONSTITUTION_ZOMBIE_PATTERNS:
+                if re.search(pat, line):
+                    issues.append((rel, idx, "Gate5:ゾンビ規定", desc))
+            if rel in CONSTITUTION_MIRROR_FILES:
+                for em in AGENTS_FORBIDDEN_BUTTON_EMOJIS:
+                    if em in line:
+                        issues.append((rel, idx, "Gate5:旧絵文字", f"ボタン表記の旧絵文字残存: {em}"))
+
+    return issues, detected_versions
+
 
 def main():
     print("=" * 80)
@@ -224,21 +315,39 @@ def main():
                 print(f"       [Line {line_no:<4}] [{gate:<12}] {desc}")
                 print(f"              コード: {snippet.strip()}")
 
-    print("\n" + "=" * 80)
+    print("\n" + "-" * 80)
     print("【3. 恒久保護アセット（聖域）の維持確認】")
     for asset in sorted(PERMANENT_ASSETS):
         ap = ROOT / asset
         status = "保護維持（存在確認）" if ap.exists() else "未配置"
         print(f"  🛡️  {asset:<24} : {status}")
 
+    print("\n" + "-" * 80)
+    print("【4. 憲法・ドキュメント整合性 自動監査ゲート（Gate 5: 3層SSOT）】")
+    const_issues, detected_vers = scan_constitution_ssot()
+    agents_lines = len((ROOT / "AGENTS.md").read_text(encoding="utf-8", errors="ignore").splitlines()) if (ROOT / "AGENTS.md").exists() else 0
+    if not const_issues:
+        ver_label = next(iter(set(detected_vers.values())), "v?")
+        print(f"  ✅ 憲法3層SSOT ({ver_label}) : 完全整合 (ミラー一致 / AGENTS.md {agents_lines}行 / ゾンビ規定 0件)")
+    else:
+        total_issues += len(const_issues)
+        print(f"  ⚠️  憲法3層SSOT : {len(const_issues)} 件の整合性エラー")
+        for fname, line_no, gate, desc in const_issues:
+            loc = f"Line {line_no:<4}" if line_no > 0 else "全体  "
+            print(f"       [{fname}] [{loc}] [{gate}] {desc}")
+
     print("=" * 80)
     if total_issues == 0:
-        print("🎉 診断完了: ALL GREEN! 全18画面および共通JSがガイドライン v38.2 に完全準拠しています。")
+        print("🎉 診断完了: ALL GREEN! 全18画面・共通JS (v38.2) および 憲法3層SSOT が完全準拠しています。")
+        print("※本スクリプトは読み取り専用です。コードの書き換えは一切行われていません。")
+        print("=" * 80)
+        return 0
     else:
-        print(f"📋 診断完了: 合計 {total_issues} 箇所の確認項目がリストアップされました。")
-    print("※本スクリプトは読み取り専用です。コードの書き換えは一切行われていません。")
-    print("=" * 80)
-    return 0
+        print(f"📋 診断完了: 合計 {total_issues} 箇所の確認項目が検出されました（修正後に再実行してください）。")
+        print("※本スクリプトは読み取り専用です。コードの書き換えは一切行われていません。")
+        print("=" * 80)
+        return 1
+
 
 if __name__ == "__main__":
     sys.exit(main())
