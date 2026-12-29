@@ -1601,12 +1601,14 @@ function closeFeedbackForm() {
 <script>
 (function () {
     /* ===================================================================
-       【セッション永続化仕様】アプリ⑪ 突然変異・変異プロット・Mantel検定完全復元
-       他アプリを行き来しても、TSVデータ、各散布図、Mantel相関解析結果を完全再現
+       【セッション永続化仕様 v39.1】アプリ⑪ 突然変異・変異プロット・Mantel検定完全復元
+       他アプリを行き来しても、TSVデータ、各散布図、Mantel相関解析結果を単一実行で再現
        =================================================================== */
     const AUTOSAVE_KEY = 'bio_edu_autosave_app11_full';
+    let app11HydratedOnce = false;
 
     function saveApp11Session() {
+        if (window.isResetting || window.isHydrating) return;
         try {
             const mutEl = document.getElementById('mutation-data');
             const varEl = document.getElementById('variation-data');
@@ -1634,21 +1636,23 @@ function closeFeedbackForm() {
         }
     }
 
-    function restoreApp11Session() {
+    function restoreApp11Session(forceRestore = false) {
+        if (!forceRestore && app11HydratedOnce) return;
+        window.isHydrating = true;
         try {
             const raw = sessionStorage.getItem(AUTOSAVE_KEY);
             if (!raw) return;
             const state = JSON.parse(raw);
             if (!state) return;
 
-            // 1. 各入力エリアの復元
+            // 1. 各入力エリアの復元（クラウド/プリセット同期時は強制上書き）
             const mutEl = document.getElementById('mutation-data');
             const varEl = document.getElementById('variation-data');
 
-            if (mutEl && (!mutEl.value || mutEl.value.trim() === '')) {
+            if (mutEl && (forceRestore || !mutEl.value || mutEl.value.trim() === '')) {
                 mutEl.value = state.mutationData || '';
             }
-            if (varEl && (!varEl.value || varEl.value.trim() === '')) {
+            if (varEl && (forceRestore || !varEl.value || varEl.value.trim() === '')) {
                 varEl.value = state.variationData || '';
             }
 
@@ -1660,7 +1664,9 @@ function closeFeedbackForm() {
                 runBtn.disabled = !(hasMut && hasVar);
             }
 
-            // 3. 解析実行済みだった場合は、自動で解析を再キックしてグラフとMantel検定を完全再描画
+            app11HydratedOnce = true;
+
+            // 3. 解析実行済みだった場合は、単一実行でグラフとMantel検定を完全再描画
             if (state.isExecuted && runBtn && !runBtn.disabled) {
                 runBtn.click();
                 if (typeof showToast === 'function') {
@@ -1669,19 +1675,33 @@ function closeFeedbackForm() {
             }
         } catch (e) {
             console.warn('[AutoSave] App11 restore failed:', e);
+        } finally {
+            window.isHydrating = false;
         }
     }
+
+    window.saveApp11Session = saveApp11Session;
+    window.restoreApp11Session = restoreApp11Session;
 
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') saveApp11Session();
     });
     window.addEventListener('pagehide', saveApp11Session);
-    window.addEventListener('pageshow', () => setTimeout(restoreApp11Session, 60));
-
-    // Chart.js および DOMレイアウト確定後に確実に復元
-    window.addEventListener('load', () => {
-        setTimeout(restoreApp11Session, 120);
+    window.addEventListener('pageshow', (e) => {
+        if (e.persisted) {
+            app11HydratedOnce = false;
+            setTimeout(() => restoreApp11Session(false), 60);
+        }
     });
+
+    // Chart.js および DOMレイアウト確定後に1回だけ確実に復元
+    window.addEventListener('load', () => {
+        setTimeout(() => restoreApp11Session(false), 120);
+    });
+
+    // [Bio-Edu Suite v39.1] Cloud / Preset Hydration (SSOT: bio_edu_autosave_app11_full)
+    window.addEventListener('bio_edu_cloud_synced', () => restoreApp11Session(true));
+    window.addEventListener('bio_edu_preset_loaded', () => restoreApp11Session(true));
 
     // 初期化ボタン対応
     const origConfirm = window.confirmDataReset;
@@ -1985,6 +2005,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   <!-- /* [Bio-Edu Suite v38.2] Session-Persistent Workspace Standard */ -->
+  <script>window.BIO_EDU_CUSTOM_PERSISTENCE = true;</script>
   <script src="js/session_workspace.js"></script>
 <!-- Bio-Edu Suite Context Menu Guard (Guideline 10.1) -->
 <script id="bio-edu-contextmenu-guard">
