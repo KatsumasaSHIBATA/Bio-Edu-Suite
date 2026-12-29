@@ -949,6 +949,235 @@ input[type="submit"]:disabled:active {
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 /* --- UNIFIED DISABLED BUTTON MASTER CSS END --- */
+
+/* === [Bio-Edu Suite] App3 Gel Physics & Export Upgrade START === */
+/* Markerレーン幅拡張・ラベル折り返し完全防止・基準バンド強調 */
+.gel.gel-fixed {
+  height: 518px !important;
+  min-height: 518px !important;
+  padding-bottom: 0 !important;
+  overflow: visible;
+}
+.lane-marker {
+  width: 118px !important;
+  align-items: flex-start !important;
+  padding-left: 14px;
+}
+.lane-marker .lane-title {
+  left: 0;
+  width: 100%;
+  text-align: center;
+}
+.ladder-label {
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: keep-all !important;
+  pointer-events: none;
+  line-height: 1.1;
+  left: 52px;
+  top: -4px;
+}
+.ladder-band.ref-band {
+  height: 6px;
+  background-color: #ffbe76;
+  box-shadow: 0 0 12px #ff9f43, 0 0 3px #fff;
+  opacity: 1 !important;
+}
+.ladder-band.ref-band .ladder-label {
+  color: #ffbe76;
+  font-weight: bold;
+}
+.band:hover {
+  opacity: 1 !important;
+}
+
+/* バンド上サイズ表示トグル */
+.band-size-tag {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  transform: translateX(-50%);
+  font-size: 9px;
+  font-family: monospace;
+  color: #b2fef7;
+  background: rgba(0, 0, 0, 0.78);
+  padding: 0 3px;
+  border-radius: 2px;
+  white-space: nowrap;
+  pointer-events: none;
+  line-height: 1.25;
+  z-index: 25;
+}
+.gel.show-band-sizes .band-size-tag {
+  display: block;
+}
+
+/* レーン種別バッジ（Uncut / 酵素比較時） */
+.lane-title-multi {
+  top: -2px !important;
+  line-height: 1.15;
+}
+.lane-sub-badge {
+  display: block;
+  font-size: 9px;
+  font-weight: bold;
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lane-sub-badge.uncut { color: #95a5a6; }
+.lane-sub-badge.digest { color: #1abc9c; }
+
+/* ゲル下端（Run-off）ライン・流出警告・メタ表示 */
+.gel-meta-badge {
+  font-size: 11px;
+  color: #95a5a6;
+  font-family: monospace;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 16px;
+}
+.gel-bottom-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 483px;
+  border-top: 1px dashed rgba(231, 76, 60, 0.7);
+  pointer-events: none;
+  z-index: 5;
+}
+.gel-bottom-line span {
+  position: absolute;
+  right: 6px;
+  top: 3px;
+  font-size: 10px;
+  color: rgba(231, 76, 60, 0.9);
+  font-family: monospace;
+  white-space: nowrap;
+}
+.runoff-alert {
+  display: none;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 4px;
+  background: #fdedec;
+  border-left: 4px solid var(--danger);
+  color: #922b21;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.runoff-alert.show {
+  display: block;
+}
+
+/* 左パネル：Uncut比較トグル */
+.compare-toggle-row {
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: #f8f9fa;
+  border: 1px solid #e5e8e8;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.compare-toggle-row label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #2c3e50;
+  cursor: pointer;
+  margin: 0;
+}
+.compare-toggle-row.is-disabled {
+  opacity: 0.55;
+}
+.compare-toggle-row.is-disabled label {
+  cursor: not-allowed;
+}
+
+/* 右パネル見出し＆統一出力ペアボタン */
+.panel-section-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 10px 0;
+}
+.panel-section-bar h3 {
+  margin: 0 !important;
+  font-size: 14px;
+  color: #2c3e50;
+}
+.export-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.tool-btn {
+  background: #ffffff;
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  transition: 0.2s;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+.tool-btn:hover:not(:disabled) {
+  background: #f4f6f7;
+  border-color: var(--phase-color);
+  color: var(--primary);
+}
+.tool-btn.tool-btn-save:not(:disabled) {
+  background: var(--success);
+  color: #ffffff;
+  border-color: var(--success);
+}
+.tool-btn.tool-btn-save:hover:not(:disabled) {
+  filter: brightness(1.06);
+  color: #ffffff;
+}
+.inline-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: bold;
+  color: #34495e;
+  cursor: pointer;
+  user-select: none;
+  margin-right: 4px;
+}
+.inline-toggle input[type="checkbox"] {
+  cursor: pointer;
+  margin: 0;
+}
+@media (max-width: 1024px) {
+  .tool-btn {
+    min-height: 44px;
+    padding: 6px 12px;
+  }
+}
+/* === [Bio-Edu Suite] App3 Gel Physics & Export Upgrade END === */
 </style>
 
 </head>
@@ -1219,17 +1448,27 @@ input[type="submit"]:disabled:active {
  </div>
  </div>
 
+ <!-- [APP3_GEL_SETTINGS_START] -->
  <div class="settings-group">
  <h4>4. 電気泳動設定 <button class="rationale-btn" onclick="toggleRationale(event, 'rat_gel')">?</button></h4>
  <div id="rat_gel" class="rationale-text">
- <strong>【根拠：ゲル濃度と泳動時間】</strong>
- ・アガロース濃度： 濃度が高いと網目が細かくなり、小さいDNA断片の分離が良くなります。低いと大きな断片を分けるのに適しています。<br>
- ・泳動時間： 長く流すほどバンドの間隔が広がり見やすくなりますが、短すぎると分離せず、長すぎるとゲルから抜け落ちてしまいます。
+ <strong>【根拠：マーカー・ゲル濃度・泳動時間】</strong>
+ ・DNAマーカー (ラダー)： 目的の断片長を挟み込めるラダーを選びます（数百 bp なら 100 bp ラダー、数 kb なら 1 kb ラダー）。<br>
+ ・アガロース濃度： 濃度が高いほど網目が細かくなり、大きい断片の移動を抑えて小断片の分離能を高めます。低濃度は大断片の分離に適します。<br>
+ ・泳動時間： 長く流すほどバンド間隔が広がりますが、流しすぎると小断片がゲル下端から流出 (Run-off) します。
+ </div>
+ <div class="input-group">
+ <label for="ladderSelect">DNAマーカー (ラダー):</label>
+ <select id="ladderSelect" onchange="onElectrophoresisOptionChange()">
+ <option value="100bp" selected>100 bp DNA Ladder (100〜1,517 bp / 小断片用)</option>
+ <option value="1kbplus">1 kb Plus DNA Ladder (100 bp〜10 kb / 万能用)</option>
+ <option value="1kb">1 kb DNA Ladder (500 bp〜10 kb / 大断片用)</option>
+ </select>
  </div>
  <div style="display: flex; gap: 10px; margin-bottom: 5px;">
  <div style="flex: 1;">
- <label>アガロース濃度 (%):</label>
- <select id="gelConcentration">
+ <label for="gelConcentration">アガロース濃度 (%):</label>
+ <select id="gelConcentration" onchange="onElectrophoresisOptionChange()">
  <option value="0.8">0.8% (大断片用)</option>
  <option value="1.0" selected>1.0% (標準)</option>
  <option value="1.5">1.5%</option>
@@ -1237,8 +1476,8 @@ input[type="submit"]:disabled:active {
  </select>
  </div>
  <div style="flex: 1;">
- <label>泳動時間 (分):</label>
- <select id="runTime">
+ <label for="runTime">泳動時間 (分):</label>
+ <select id="runTime" onchange="onElectrophoresisOptionChange()">
  <option value="15">15分</option>
  <option value="30" selected>30分 (標準)</option>
  <option value="45">45分</option>
@@ -1246,7 +1485,16 @@ input[type="submit"]:disabled:active {
  </select>
  </div>
  </div>
+ <div id="compareUncutRow" class="compare-toggle-row is-disabled" data-tooltip="制限酵素を選択している場合、各サンプルの未切断 (U) レーンと切断レーンを隣り合わせて比較します">
+ <label for="compareUncut">
+ <input type="checkbox" id="compareUncut" disabled onchange="onElectrophoresisOptionChange()">
+ 未切断 (U) と並べて比較
+ </label>
+ <span id="compareUncutHint" style="font-size: 10px; color: var(--text-muted); white-space: nowrap;">酵素選択で有効</span>
  </div>
+ </div>
+<!-- [APP3_GEL_SETTINGS_END] -->
+
 
  <div class="btn-group">
  <button onclick="runPipeline()" class="action-btn" data-tooltip="Virtual PCRと制限酵素処理のシミュレーションを実行します">
@@ -1264,30 +1512,61 @@ input[type="submit"]:disabled:active {
  <div class="card-header">解析結果 ＆ バーチャル電気泳動</div>
  <div class="card-body">
  
- <h3 style="margin: 0 0 10px 0; font-size:14px; color:#2c3e50;">断片サイズレポート</h3>
+ <!-- [APP3_RESULT_PANEL_START] -->
+ <div class="panel-section-bar">
+ <h3>断片サイズレポート</h3>
+ <div class="export-toolbar">
+ <button id="btnCopyTable" class="tool-btn" onclick="copyResultTable(); triggerHapticFeedback();" disabled data-tooltip="断片サイズ表をタブ区切りでクリップボードへコピーします（Excel・レポート貼付用）">
+ <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+ 表コピー
+ </button>
+ <button id="btnExportCsv" class="tool-btn tool-btn-save" onclick="exportResultCSV(); triggerHapticFeedback();" disabled data-tooltip="断片サイズ表をUTF-8 (BOM付) CSVファイルとして保存します">
+ <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+ CSV保存
+ </button>
+ </div>
+ </div>
  <div style="overflow-x: auto; margin-bottom: 20px;">
  <table id="resultTable">
  <thead>
  <tr>
  <th>サンプル名</th>
  <th>PCR増幅 (bp)</th>
+ <th>切断箇所数</th>
  <th>制限酵素カット後 (bp)</th>
+ <th>バンド本数</th>
  </tr>
  </thead>
  <tbody id="tableBody">
- <tr><td colspan="3" style="text-align: center; color: #7f8c8d; padding:15px;">左のパネルから解析を実行してください...</td></tr>
+ <tr><td colspan="5" style="text-align: center; color: #7f8c8d; padding:15px;">左のパネルから解析を実行してください...</td></tr>
  </tbody>
  </table>
  </div>
 
- <h3 style="margin: 0 0 10px 0; font-size:14px; color:#2c3e50;">アガロースゲル電気泳動 (対数スケール)</h3>
+ <div class="panel-section-bar">
+ <h3>アガロースゲル電気泳動 (物理移動度モデル)</h3>
+ <div class="export-toolbar">
+ <label class="inline-toggle" data-tooltip="各サンプルバンドの上に断片サイズ (bp) を重ねて表示します">
+ <input type="checkbox" id="toggleBandSizes" onchange="toggleBandSizeLabels()">
+ サイズ表示
+ </label>
+ <button id="btnExportGelPng" class="tool-btn tool-btn-save" onclick="exportGelPNG(); triggerHapticFeedback();" disabled data-tooltip="現在のバーチャル電気泳動像を条件ラベル付きPNG画像として保存します">
+ <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+ PNG保存
+ </button>
+ </div>
+ </div>
  <div class="gel-panel">
- <div class="gel" id="virtualGel">
+ <div id="gelMetaInfo" class="gel-meta-badge"></div>
+ <div class="gel gel-fixed" id="virtualGel">
  <div style="color: #555; display: flex; align-items: center; justify-content: center; width: 100%; height:100%;">
  Run Pipeline to visualize bands...
  </div>
  </div>
  </div>
+ <div id="runoffAlert" class="runoff-alert" role="status"></div>
+<!-- [APP3_RESULT_PANEL_END] -->
+
 
  <div class="bench-tip">
  <strong><svg class="svg-hint" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1.45.62 2.84 1.5 3.5.76.76 1.23 1.52 1.41 2.5"/></svg> 現場のコツ（電気泳動の読み方）</strong><br>
@@ -1326,6 +1605,7 @@ input[type="submit"]:disabled:active {
     <ul style="padding-left: 20px; margin: 0; display: flex; flex-direction: column; gap: 6px;">
      <li><strong>Polymerase Chain Reaction (PCR):</strong> Saiki, R. K., Scharf, S., Faloona, F., Mullis, K. B., Horn, G. T., Erlich, H. A., & Arnheim, N. (1985). Enzymatic amplification of beta-globin genomic sequences and restriction site analysis for diagnosis of sickle cell anemia. <i>Science</i>, 230(4732), 1350–1354.</li>
      <li><strong>Restriction Fragment Length Polymorphism (RFLP):</strong> Botstein, D., White, R. L., Skolnick, M., & Davis, R. W. (1980). Construction of a genetic linkage map in man using restriction fragment length polymorphisms. <i>American Journal of Human Genetics</i>, 32(3), 314–331.</li>
+     <li><strong>Agarose Gel Electrophoresis Mobility Model:</strong> Van Winkle, D. H., Beheshti, A., &amp; Rill, R. L. (2002). DNA electrophoresis in agarose gels: A simple relation describing the length dependence of mobility. <i>Electrophoresis</i>, 23(1), 15–19.</li>
     </ul>
    </div>
   </details>
@@ -1744,6 +2024,7 @@ input[type="submit"]:disabled:active {
  } else {
  label.innerText = "未選択";
  }
+ if (typeof syncCompareUncutState === 'function') syncCompareUncutState();
  }
 
  function openEnzymeModal(e) {
@@ -1969,155 +2250,708 @@ input[type="submit"]:disabled:active {
  return { cuts: cutPositions, fragments: fragments.sort((a, b) => b - a) };
  }
 
- // ゲル濃度と泳動時間を加味した対数スケール移動計算
+ // === [APP3_GEL_ENGINE_START] ===
+ // DNAラダー定義 (NEB標準構成準拠・太字基準バンド含む)
+ const LADDER_DEFINITIONS = {
+   "100bp": {
+     label: "100 bp Ladder",
+     sizes: [1517, 1200, 1000, 900, 800, 700, 600, 500, 400, 300, 200, 100],
+     refs: new Set([1000, 500])
+   },
+   "1kbplus": {
+     label: "1 kb Plus Ladder",
+     sizes: [10000, 8000, 6000, 5000, 4000, 3000, 2000, 1500, 1200, 1000, 900, 800, 700, 600, 500, 400, 300, 200, 100],
+     refs: new Set([3000, 1000, 500])
+   },
+   "1kb": {
+     label: "1 kb Ladder",
+     sizes: [10000, 8000, 6000, 5000, 4000, 3000, 2000, 1500, 1000, 500],
+     refs: new Set([3000])
+   }
+ };
+
+ const GEL_WELL_TOP = 25;
+ const GEL_WELL_BOTTOM = 33;
+ const GEL_EFFECTIVE_LENGTH = 450;
+ const GEL_BOTTOM_Y = GEL_WELL_BOTTOM + GEL_EFFECTIVE_LENGTH; // 483px
+
+ let lastPipelineRows = [];
+ let lastGelRenderState = null;
+
+ function escapeHtmlAttr(str) {
+   return String(str)
+     .replace(/&/g, "&amp;")
+     .replace(/"/g, "&quot;")
+     .replace(/'/g, "&#39;")
+     .replace(/</g, "&lt;")
+     .replace(/>/g, "&gt;");
+ }
+
+ function formatLadderLabel(bp) {
+   if (bp >= 1000 && bp % 1000 === 0) return (bp / 1000) + "kb";
+   if (bp === 1500) return "1.5k";
+   if (bp === 1200) return "1.2k";
+   return String(bp);
+ }
+
+ // 制限酵素選択状態と Uncut 比較トグルの連動
+ function syncCompareUncutState() {
+   const cb = document.getElementById('compareUncut');
+   const row = document.getElementById('compareUncutRow');
+   const hint = document.getElementById('compareUncutHint');
+   if (!cb || !row) return;
+   const isNoCut = (currentEnzyme === "NoCut" || !enzymeDB[currentEnzyme]);
+   cb.disabled = isNoCut;
+   row.classList.toggle('is-disabled', isNoCut);
+   if (hint) {
+     hint.textContent = isNoCut ? "酵素選択で有効" : `${currentEnzyme} と対比`;
+   }
+ }
+
+ // Van Winkle, Beheshti & Rill (2002) 経験式による実測ベース移動度モデル
+ // 1/mu(N, C) = 1/mu_L(C) - (1/mu_L(C) - 1/mu_s(C)) * exp(-N / Gamma(C))
+ function calcMobilityVanWinkle(sizeBp, agarosePct) {
+   const N = Math.max(20, Number(sizeBp) || 100);
+   const C = Math.max(0.4, Math.min(3.0, Number(agarosePct) || 1.0));
+   const muS = Math.max(0.2, 3.56 - 0.58 * C);
+   const muL = 1.99 * Math.exp(-1.59 * C);
+   const gamma = 1000.0 * (2.78 * C + 7.49);
+   const invMu = (1.0 / muL) - ((1.0 / muL) - (1.0 / muS)) * Math.exp(-N / gamma);
+   return 1.0 / Math.max(invMu, 1e-6);
+ }
+
+ // 物理移動度に基づく泳動Y座標（px）の算出
  function calcTopLogScale(size, agarose, runTime) {
- const minSize = 50, maxSize = 2000;
- const wellPos = 25; // ウェルのY座標
- const baseMaxTravel = 420; // 基準(1.0%, 30min)での最大移動ピクセル
- 
- let safeSize = Math.max(minSize, Math.min(size, maxSize));
- 
- // 対数スケールによるサイズベースの相対位置 (0: 2000bp, 1: 50bp)
- let ratio = (Math.log10(maxSize) - Math.log10(safeSize)) / (Math.log10(maxSize) - Math.log10(minSize));
- 
- // ゲル濃度と時間の影響ファクター
- // 濃度が高いほど進みにくく、時間が長いほど進む
- let factor = (runTime / 30) * (1.0 / Math.pow(agarose, 1.5));
- 
- let travel = baseMaxTravel * ratio * factor;
- 
- return wellPos + travel;
+   const mu = calcMobilityVanWinkle(size, agarose);
+   const timeFactor = (Number(runTime) || 30) / 30.0;
+   const travelScale = 135.0; // 1.0% / 30 min で 100 bp が約 379 px 移動する基準スケール
+   const travel = mu * timeFactor * travelScale;
+   return GEL_WELL_BOTTOM + travel;
+ }
+
+ // 断片長に応じた染色バンド輝度（等モル消化での質量依存性を視認下限付きで再現）
+ function calcBandOpacity(sizeBp, maxRefBp) {
+   const ref = Math.max(Number(maxRefBp) || 400, 400);
+   const ratio = Math.min(1.0, Math.max(0.02, (Number(sizeBp) || 50) / ref));
+   const opacity = 0.35 + 0.65 * Math.pow(ratio, 0.35);
+   return Number(Math.max(0.42, Math.min(1.0, opacity)).toFixed(2));
+ }
+
+ // マーカーラベルの衝突回避（密集帯では基準バンドを優先表示）
+ function assignLadderLabelVisibility(items) {
+   const minGapPx = 10.5;
+   const placedY = [];
+   // 第1パス：基準バンドおよび両端（最大・最小）を優先配置
+   const priorityIdx = [];
+   const otherIdx = [];
+   items.forEach((it, idx) => {
+     if (it.isRef || idx === 0 || idx === items.length - 1) priorityIdx.push(idx);
+     else otherIdx.push(idx);
+   });
+   const canPlace = (y) => placedY.every(py => Math.abs(py - y) >= minGapPx);
+   priorityIdx.forEach(idx => {
+     if (canPlace(items[idx].topPos)) {
+       items[idx].showLabel = true;
+       placedY.push(items[idx].topPos);
+     } else {
+       items[idx].showLabel = false;
+     }
+   });
+   otherIdx.forEach(idx => {
+     if (canPlace(items[idx].topPos)) {
+       items[idx].showLabel = true;
+       placedY.push(items[idx].topPos);
+     } else {
+       items[idx].showLabel = false;
+     }
+   });
  }
 
  // 属名（Genus）と種小名をイタリック体（斜体）にする処理 (テーブル用とゲル用で分岐)
  function formatSpeciesName(name, isShort = false) {
- // 例: "NC_00001.1 Homo sapiens chromosome 1" から "Homo sapiens" の形を探す
- // 大文字で始まる単語 + (スペースやアンダーバー) + 小文字だけの単語
- const regex = /([A-Z][a-z]+)[_\s]+([a-z]+)/;
- let match = name.match(regex);
- 
- if (match) {
- let genus = match[1];
- let species = match[2];
- if (isShort) {
- // 電気泳動ラベル用：属名の頭文字と種小名を合わせてイタリック体
- return `<i>${genus.charAt(0)}. ${species}</i>`;
- } else {
- // テーブル用：属名と種小名を略さず合わせてイタリック体
- return `<i>${genus} ${species}</i>`;
- }
- }
- 
- // パターンが見つからない場合は、最初の単語だけで短く表示するフォールバック
- let parts = name.split(/[_ ]/);
- return parts[0].length > 12 ? parts[0].substring(0, 10) + '..' : parts[0];
- }
-
- function runPipeline(isSilentRestore = false) {
- let text = document.getElementById('fastaInput').value;
- let pF = document.getElementById('primerF').value;
- let pR = document.getElementById('primerR').value;
- let fuzzyPercent = parseInt(document.getElementById('fuzzyPercent').value) || 0;
- let enzymeName = document.getElementById('enzymeSelect').value;
- 
- let agarose = parseFloat(document.getElementById('gelConcentration').value) || 1.0;
- let runTime = parseInt(document.getElementById('runTime').value) || 30;
- 
- if(!text) { showToast("FASTAデータを入力してください！", "error"); return; }
-
- let samples = parseFasta(text);
- if(samples.length === 0) { showToast("DNAの塩基配列が正しくありません。", "error"); return; }
-
- let tbodyHtml = "", gelHtml = "";
- const ladderSizes = [2000, 1500, 1000, 750, 500, 400, 300, 200, 100];
- 
- let maxBandTop = 0; // スクロール領域動的拡張用
- 
- gelHtml += `<div class="lane"><div class="well"></div><div class="lane-title" style="color:#ff9f43;">Marker</div>`;
- ladderSizes.forEach(size => {
- let topPos = calcTopLogScale(size, agarose, runTime);
- if (topPos > maxBandTop) maxBandTop = topPos;
- 
- gelHtml += `<div class="band ladder-band" data-top="${topPos}" style="top: 25px;" data-tooltip="Marker: ${size} bp"><span class="ladder-label">${size}</span></div>`;
- });
- gelHtml += `</div>`;
-
- samples.forEach(sample => {
- let amplicon = virtualPCR(sample.seq, pF, pR, fuzzyPercent);
- let pcrStatus = "", fragStr = "", fragments = [];
- 
- // フォーマットした名前（斜体適用済み）と、ツールチップ用の元の完全な名前
- let formattedNameTable = formatSpeciesName(sample.name, false);
- let formattedNameGel = formatSpeciesName(sample.name, true);
-
- if (amplicon) {
- let isFull = (!pF && !pR) ? " (全塩基配列)" : " bp";
- pcrStatus = `<span class="success">増幅 (${amplicon.length}${isFull})</span>`;
- let result = calculateDigestion(amplicon, enzymeName);
- fragments = result.fragments;
- 
- if (enzymeName === "NoCut") {
- fragStr = `<span style="color:#7f8c8d; font-weight:bold;">-</span>`;
- } else {
- fragStr = `<span style="color:#2980b9; font-weight:bold;">${fragments.join(", ")}</span>`;
- }
- } else {
- pcrStatus = `<span class="error">未増幅</span>`;
- fragStr = `<span style="color:#7f8c8d;">-</span>`;
- }
-
- tbodyHtml += `<tr><td style="font-weight:bold; color:#2c3e50;" data-tooltip="${sample.name}">${formattedNameTable}</td><td>${pcrStatus}</td><td>${fragStr}</td></tr>`;
-
- gelHtml += `<div class="lane"><div class="well"></div><div class="lane-title" data-tooltip="${sample.name}">${formattedNameGel}</div>`;
- if (amplicon) {
- fragments.forEach(size => {
- let topPos = calcTopLogScale(size, agarose, runTime);
- if (topPos > maxBandTop) maxBandTop = topPos;
- 
- gelHtml += `<div class="band" data-top="${topPos}" style="top: 25px;" data-tooltip="${sample.name}<br>サイズ: ${size} bp"></div>`;
- });
- }
- gelHtml += `</div>`;
- });
-
- document.getElementById('tableBody').innerHTML = tbodyHtml;
- let gelContainer = document.getElementById('virtualGel');
- gelContainer.innerHTML = gelHtml;
-
- let requiredHeight = Math.max(500, maxBandTop + 60);
- gelContainer.style.height = requiredHeight + 'px';
-
- const hasRunEl = document.getElementById('app3HasRun');
- if (hasRunEl) {
-     hasRunEl.value = "1";
-     if (!isSilentRestore) {
-         hasRunEl.dispatchEvent(new Event('change', { bubbles: true }));
+   const regex = /([A-Z][a-z]+)[_\s]+([a-z]+)/;
+   let match = name.match(regex);
+   if (match) {
+     let genus = match[1];
+     let species = match[2];
+     if (isShort) {
+       return `<i>${genus.charAt(0)}. ${species}</i>`;
+     } else {
+       return `<i>${genus} ${species}</i>`;
      }
+   }
+   let parts = name.split(/[_ ]/);
+   return parts[0].length > 12 ? parts[0].substring(0, 10) + '..' : parts[0];
  }
 
- if (isSilentRestore) {
+ function formatSpeciesPlain(name, isShort = false) {
+   const regex = /([A-Z][a-z]+)[_\s]+([a-z]+)/;
+   let match = name.match(regex);
+   if (match) {
+     return isShort ? `${match[1].charAt(0)}. ${match[2]}` : `${match[1]} ${match[2]}`;
+   }
+   let parts = name.split(/[_ ]/);
+   return parts[0].length > 12 ? parts[0].substring(0, 10) + '..' : parts[0];
+ }
+
+ function hasBinomialName(name) {
+   return /([A-Z][a-z]+)[_\s]+([a-z]+)/.test(name);
+ }
+
+ function setExportButtonsEnabled(enabled) {
+   ['btnCopyTable', 'btnExportCsv', 'btnExportGelPng'].forEach(id => {
+     const el = document.getElementById(id);
+     if (el) el.disabled = !enabled;
+   });
+ }
+
+ function toggleBandSizeLabels() {
+   const gel = document.getElementById('virtualGel');
+   const cb = document.getElementById('toggleBandSizes');
+   if (gel && cb) {
+     gel.classList.toggle('show-band-sizes', cb.checked);
+   }
+ }
+
+ function onElectrophoresisOptionChange() {
+   const hasRunEl = document.getElementById('app3HasRun');
+   const fastaEl = document.getElementById('fastaInput');
+   if (hasRunEl && hasRunEl.value === "1" && fastaEl && fastaEl.value.trim()) {
+     runPipeline(false, true);
+   }
+ }
+
+ function runPipeline(isSilentRestore = false, isLiveUpdate = false) {
+   let text = document.getElementById('fastaInput').value;
+   let pF = document.getElementById('primerF').value;
+   let pR = document.getElementById('primerR').value;
+   let fuzzyPercent = parseInt(document.getElementById('fuzzyPercent').value) || 0;
+   let enzymeName = document.getElementById('enzymeSelect').value;
+
+   let ladderKey = (document.getElementById('ladderSelect') && document.getElementById('ladderSelect').value) || "100bp";
+   if (!LADDER_DEFINITIONS[ladderKey]) ladderKey = "100bp";
+   let ladderDef = LADDER_DEFINITIONS[ladderKey];
+
+   let agarose = parseFloat(document.getElementById('gelConcentration').value) || 1.0;
+   let runTime = parseInt(document.getElementById('runTime').value) || 30;
+   let compareUncutEl = document.getElementById('compareUncut');
+   let compareUncut = Boolean(compareUncutEl && !compareUncutEl.disabled && compareUncutEl.checked && enzymeName !== "NoCut");
+
+   if (!text) {
+     showToast("FASTAデータを入力してください！", "error");
+     return;
+   }
+
+   let samples = parseFasta(text);
+   if (samples.length === 0) {
+     showToast("DNAの塩基配列が正しくありません。", "error");
+     return;
+   }
+
+   let tbodyHtml = "";
+   let gelHtml = "";
+   let tableRows = [];
+   let lanesData = [];
+   let runoffMap = new Map();
+
+   const registerRunoff = (laneLabel, sizeBp) => {
+     if (!runoffMap.has(laneLabel)) runoffMap.set(laneLabel, []);
+     runoffMap.get(laneLabel).push(sizeBp);
+   };
+
+   // 1. Marker レーン構築
+   let markerBands = [];
+   ladderDef.sizes.forEach(size => {
+     let topPos = calcTopLogScale(size, agarose, runTime);
+     if (topPos > GEL_BOTTOM_Y) {
+       registerRunoff("Marker", size);
+     } else {
+       markerBands.push({
+         size,
+         topPos,
+         isRef: ladderDef.refs.has(size),
+         opacity: ladderDef.refs.has(size) ? 1.0 : 0.82,
+         showLabel: true
+       });
+     }
+   });
+   assignLadderLabelVisibility(markerBands);
+
+   lanesData.push({
+     isMarker: true,
+     titlePlain: "Marker",
+     isItalicTitle: false,
+     subLabel: ladderDef.label.replace(" Ladder", ""),
+     isUncutLane: false,
+     bands: markerBands
+   });
+
+   gelHtml += `<div class="lane lane-marker"><div class="well"></div><div class="lane-title" style="color:#ff9f43;" data-tooltip="${escapeHtmlAttr(ladderDef.label)}">Marker</div>`;
+   markerBands.forEach(b => {
+     let refClass = b.isRef ? " ref-band" : "";
+     let labelHtml = b.showLabel ? `<span class="ladder-label">${formatLadderLabel(b.size)}</span>` : "";
+     let refTip = b.isRef ? " (基準バンド)" : "";
+     let startTop = (isSilentRestore || isLiveUpdate) ? b.topPos : GEL_WELL_TOP;
+     gelHtml += `<div class="band ladder-band${refClass}" data-top="${b.topPos.toFixed(1)}" style="top: ${startTop.toFixed(1)}px; opacity: ${b.opacity};" data-tooltip="${escapeHtmlAttr(ladderDef.label)}: ${b.size} bp${refTip}">${labelHtml}</div>`;
+   });
+   gelHtml += `</div>`;
+
+   // 2. サンプルレーン＆テーブル構築
+   samples.forEach(sample => {
+     let amplicon = virtualPCR(sample.seq, pF, pR, fuzzyPercent);
+     let pcrStatusHtml = "";
+     let cutCountHtml = "";
+     let fragStrHtml = "";
+     let bandCountHtml = "";
+     let fragments = [];
+     let cutsCount = 0;
+
+     let formattedNameTable = formatSpeciesName(sample.name, false);
+     let formattedNameGel = formatSpeciesName(sample.name, true);
+     let plainNameTable = formatSpeciesPlain(sample.name, false);
+     let plainNameGel = formatSpeciesPlain(sample.name, true);
+     let isItalic = hasBinomialName(sample.name);
+
+     let csvPcr = "未増幅";
+     let csvCuts = "-";
+     let csvFrags = "-";
+     let csvBandCount = "0";
+
+     if (amplicon) {
+       let isFull = (!pF && !pR) ? " (全塩基配列)" : " bp";
+       pcrStatusHtml = `<span class="success">増幅 (${amplicon.length}${isFull})</span>`;
+       csvPcr = String(amplicon.length);
+
+       let result = calculateDigestion(amplicon, enzymeName);
+       fragments = result.fragments;
+       cutsCount = result.cuts.length;
+
+       if (enzymeName === "NoCut") {
+         cutCountHtml = `<span style="color:#7f8c8d;">-</span>`;
+         fragStrHtml = `<span style="color:#7f8c8d; font-weight:bold;">未処理 (${amplicon.length})</span>`;
+         bandCountHtml = `<span style="font-weight:bold; color:#2c3e50;">1 本</span>`;
+         csvCuts = "-";
+         csvFrags = `未処理 (${amplicon.length})`;
+         csvBandCount = "1";
+       } else if (cutsCount === 0) {
+         cutCountHtml = `<span style="color:#7f8c8d; font-weight:bold;">0 箇所</span>`;
+         fragStrHtml = `<span style="color:#7f8c8d; font-weight:bold;">未切断 (${amplicon.length})</span>`;
+         bandCountHtml = `<span style="font-weight:bold; color:#2c3e50;">1 本</span>`;
+         csvCuts = "0";
+         csvFrags = `未切断 (${amplicon.length})`;
+         csvBandCount = "1";
+       } else {
+         cutCountHtml = `<span style="color:#27ae60; font-weight:bold;">${cutsCount} 箇所</span>`;
+         fragStrHtml = `<span style="color:#2980b9; font-weight:bold;">${fragments.join(", ")}</span>`;
+         bandCountHtml = `<span style="font-weight:bold; color:#2980b9;">${fragments.length} 本</span>`;
+         csvCuts = String(cutsCount);
+         csvFrags = fragments.join(" / ");
+         csvBandCount = String(fragments.length);
+       }
+     } else {
+       pcrStatusHtml = `<span class="error">未増幅</span>`;
+       cutCountHtml = `<span style="color:#7f8c8d;">-</span>`;
+       fragStrHtml = `<span style="color:#7f8c8d;">-</span>`;
+       bandCountHtml = `<span style="color:#7f8c8d;">0 本</span>`;
+     }
+
+     tableRows.push({
+       sample: plainNameTable,
+       rawName: sample.name,
+       pcrBp: csvPcr,
+       cuts: csvCuts,
+       fragments: csvFrags,
+       bandCount: csvBandCount
+     });
+
+     tbodyHtml += `<tr>
+       <td style="font-weight:bold; color:#2c3e50;" data-tooltip="${escapeHtmlAttr(sample.name)}">${formattedNameTable}</td>
+       <td>${pcrStatusHtml}</td>
+       <td>${cutCountHtml}</td>
+       <td>${fragStrHtml}</td>
+       <td>${bandCountHtml}</td>
+     </tr>`;
+
+     const renderSampleLane = (laneFrags, subBadgeText, isUncutLane, maxRefBp) => {
+       let laneBands = [];
+       let laneDisplayName = subBadgeText ? `${plainNameGel} (${subBadgeText})` : plainNameGel;
+       let titleClass = subBadgeText ? "lane-title lane-title-multi" : "lane-title";
+       let badgeHtml = subBadgeText
+         ? `<span class="lane-sub-badge ${isUncutLane ? 'uncut' : 'digest'}">${escapeHtmlAttr(subBadgeText)}</span>`
+         : "";
+       let laneTip = subBadgeText ? `${sample.name} [${subBadgeText}]` : sample.name;
+
+       let html = `<div class="lane"><div class="well"></div><div class="${titleClass}" data-tooltip="${escapeHtmlAttr(laneTip)}">${formattedNameGel}${badgeHtml}</div>`;
+       if (amplicon) {
+         laneFrags.forEach(size => {
+           let topPos = calcTopLogScale(size, agarose, runTime);
+           if (topPos > GEL_BOTTOM_Y) {
+             registerRunoff(laneDisplayName, size);
+           } else {
+             let opacity = calcBandOpacity(size, maxRefBp);
+             laneBands.push({ size, topPos, opacity, isRef: false, showLabel: true });
+             let startTop = (isSilentRestore || isLiveUpdate) ? topPos : GEL_WELL_TOP;
+             let tipText = `${escapeHtmlAttr(laneTip)}<br>サイズ: ${size} bp`;
+             html += `<div class="band" data-top="${topPos.toFixed(1)}" style="top: ${startTop.toFixed(1)}px; opacity: ${opacity};" data-tooltip="${tipText}"><span class="band-size-tag">${size}</span></div>`;
+           }
+         });
+       }
+       html += `</div>`;
+
+       lanesData.push({
+         isMarker: false,
+         titlePlain: plainNameGel,
+         isItalicTitle: isItalic,
+         subLabel: subBadgeText || "",
+         isUncutLane: Boolean(isUncutLane),
+         bands: laneBands
+       });
+       return html;
+     };
+
+     let maxRefBp = amplicon ? amplicon.length : 400;
+     if (compareUncut) {
+       gelHtml += renderSampleLane(amplicon ? [amplicon.length] : [], "U", true, maxRefBp);
+       gelHtml += renderSampleLane(fragments, enzymeName, false, maxRefBp);
+     } else {
+       let sub = (enzymeName !== "NoCut") ? enzymeName : "";
+       gelHtml += renderSampleLane(fragments, sub, false, maxRefBp);
+     }
+   });
+
+   // ゲル下端ラインの追加
+   gelHtml += `<div class="gel-bottom-line"><span>▼ ゲル下端 (Run-off)</span></div>`;
+
+   document.getElementById('tableBody').innerHTML = tbodyHtml;
+   let gelContainer = document.getElementById('virtualGel');
+   gelContainer.innerHTML = gelHtml;
+   gelContainer.classList.add('gel-fixed');
+   gelContainer.style.height = '518px';
+   toggleBandSizeLabels();
+
+   // 条件メタバー更新
+   const metaEl = document.getElementById('gelMetaInfo');
+   if (metaEl) {
+     const enzLabel = (enzymeName === "NoCut") ? "未処理 (PCRのみ)" : enzymeName;
+     metaEl.innerHTML = `<span>Ladder: ${escapeHtmlAttr(ladderDef.label)} | Gel: ${agarose.toFixed(1)}% | Time: ${runTime} min | Enzyme: ${escapeHtmlAttr(enzLabel)}</span><span>Van Winkle et al. (2002)</span>`;
+   }
+
+   // 流出（Run-off）警告表示
+   const runoffEl = document.getElementById('runoffAlert');
+   let runoffSummaries = [];
+   runoffMap.forEach((sizes, laneName) => {
+     const uniqueSorted = Array.from(new Set(sizes)).sort((a, b) => b - a);
+     runoffSummaries.push(`${laneName}: ${uniqueSorted.join(", ")} bp`);
+   });
+   if (runoffEl) {
+     if (runoffSummaries.length > 0) {
+       runoffEl.innerHTML = `<strong><svg class="btn-icon svg-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:4px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>ゲル下端からの流出 (Run-off) を検出：</strong> 泳動時間を短くするか、アガロース濃度を上げてください。<br><span style="font-family: monospace;">${escapeHtmlAttr(runoffSummaries.join(" / "))}</span>`;
+       runoffEl.classList.add('show');
+     } else {
+       runoffEl.innerHTML = "";
+       runoffEl.classList.remove('show');
+     }
+   }
+
+   // 出力用ステート保存＆ボタン有効化
+   lastPipelineRows = tableRows;
+   lastGelRenderState = {
+     ladderKey,
+     ladderLabel: ladderDef.label,
+     agarose,
+     runTime,
+     enzymeName,
+     compareUncut,
+     lanes: lanesData,
+     runoffSummaries
+   };
+   setExportButtonsEnabled(true);
+
+   const hasRunEl = document.getElementById('app3HasRun');
+   if (hasRunEl) {
+     hasRunEl.value = "1";
+     if (!isSilentRestore && !isLiveUpdate) {
+       hasRunEl.dispatchEvent(new Event('change', { bubbles: true }));
+     }
+   }
+
+   if (isSilentRestore) {
      document.querySelectorAll('#virtualGel .band').forEach(band => {
-         band.style.transition = 'none';
-         if (band.dataset.top) {
-             band.style.top = band.dataset.top + 'px';
-         }
+       band.style.transition = 'none';
+       if (band.dataset.top) band.style.top = band.dataset.top + 'px';
      });
      return;
- }
+   }
 
- let animDuration = (runTime / 30) * 1.5;
-
- setTimeout(() => {
+   if (isLiveUpdate) {
      document.querySelectorAll('#virtualGel .band').forEach(band => {
-         band.style.transition = `top ${animDuration}s ease-out, background-color 0.2s, transform 0.2s, box-shadow 0.2s, opacity 0.2s`;
-         if (band.dataset.top) {
-             band.style.top = band.dataset.top + 'px';
-         }
+       band.style.transition = 'top 0.3s ease-out, background-color 0.2s, transform 0.2s, box-shadow 0.2s, opacity 0.2s';
+       if (band.dataset.top) band.style.top = band.dataset.top + 'px';
      });
- }, 50);
+     return;
+   }
 
- showToast("解析が完了しました。電気泳動を開始します。", "success");
+   let animDuration = Math.max(0.7, (runTime / 30) * 1.4);
+   setTimeout(() => {
+     document.querySelectorAll('#virtualGel .band').forEach(band => {
+       band.style.transition = `top ${animDuration}s ease-out, background-color 0.2s, transform 0.2s, box-shadow 0.2s, opacity 0.2s`;
+       if (band.dataset.top) band.style.top = band.dataset.top + 'px';
+     });
+   }, 50);
+
+   showToast("解析が完了しました。電気泳動を開始します。", "success");
  }
+
+ // ① 断片サイズ表のコピー（TSV形式）
+ function copyResultTable() {
+   if (!lastPipelineRows || lastPipelineRows.length === 0) {
+     showToast("先に解析を実行してください。", "warning");
+     return;
+   }
+   const header = ["サンプル名", "PCR増幅(bp)", "切断箇所数", "制限酵素カット後(bp)", "バンド本数"];
+   const lines = [header.join("\t")];
+   lastPipelineRows.forEach(r => {
+     lines.push([r.sample, r.pcrBp, r.cuts, r.fragments, r.bandCount].join("\t"));
+   });
+   const tsvText = lines.join("\n");
+
+   if (navigator.clipboard && navigator.clipboard.writeText) {
+     navigator.clipboard.writeText(tsvText)
+       .then(() => showToast("断片サイズ表をコピーしました（Excel・レポートへ貼付可）", "success"))
+       .catch(() => fallbackCopyText(tsvText));
+   } else {
+     fallbackCopyText(tsvText);
+   }
+ }
+
+ function fallbackCopyText(text) {
+   const ta = document.createElement('textarea');
+   ta.value = text;
+   ta.style.position = 'fixed';
+   ta.style.opacity = '0';
+   document.body.appendChild(ta);
+   ta.select();
+   try {
+     document.execCommand('copy');
+     showToast("断片サイズ表をコピーしました", "success");
+   } catch (e) {
+     showToast("コピーに失敗しました", "error");
+   }
+   document.body.removeChild(ta);
+ }
+
+ // ① 断片サイズ表のCSV保存（UTF-8 BOM付）
+ function exportResultCSV() {
+   if (!lastPipelineRows || lastPipelineRows.length === 0) {
+     showToast("先に解析を実行してください。", "warning");
+     return;
+   }
+   const csvCell = (val) => `"${String(val).replace(/"/g, '""')}"`;
+   const header = ["サンプル名", "元のヘッダー", "PCR増幅(bp)", "切断箇所数", "制限酵素カット後(bp)", "バンド本数"];
+   const lines = [header.map(csvCell).join(",")];
+   lastPipelineRows.forEach(r => {
+     lines.push([r.sample, r.rawName, r.pcrBp, r.cuts, r.fragments, r.bandCount].map(csvCell).join(","));
+   });
+   const bom = "\uFEFF";
+   const blob = new Blob([bom + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+   const url = URL.createObjectURL(blob);
+   const a = document.createElement('a');
+   const enz = (lastGelRenderState && lastGelRenderState.enzymeName !== "NoCut") ? lastGelRenderState.enzymeName : "Uncut";
+   a.href = url;
+   a.download = `BioEdu_PCR_RFLP_Report_${enz}.csv`;
+   document.body.appendChild(a);
+   a.click();
+   document.body.removeChild(a);
+   URL.revokeObjectURL(url);
+   showToast("断片サイズ表 (CSV) を保存しました", "success");
+ }
+
+ // ② バーチャルゲルの高精細PNG保存（ネイティブCanvas 2D描画）
+ function exportGelPNG() {
+   if (!lastGelRenderState || !lastGelRenderState.lanes || lastGelRenderState.lanes.length === 0) {
+     showToast("先に解析を実行してください。", "warning");
+     return;
+   }
+   const state = lastGelRenderState;
+   const showSizes = Boolean(document.getElementById('toggleBandSizes') && document.getElementById('toggleBandSizes').checked);
+
+   const scale = 2;
+   const padX = 24;
+   const headerH = 62;
+   const gelAreaH = 515;
+   const footerH = state.runoffSummaries.length > 0 ? 44 : 24;
+   const markerW = 122;
+   const sampleW = 92;
+
+   let totalLanesW = 0;
+   state.lanes.forEach(l => { totalLanesW += l.isMarker ? markerW : sampleW; });
+   const canvasW = Math.max(620, padX * 2 + totalLanesW);
+   const canvasH = headerH + gelAreaH + footerH;
+
+   const canvas = document.createElement('canvas');
+   canvas.width = canvasW * scale;
+   canvas.height = canvasH * scale;
+   const ctx = canvas.getContext('2d');
+   ctx.scale(scale, scale);
+
+   // 背景
+   ctx.fillStyle = "#11161b";
+   ctx.fillRect(0, 0, canvasW, canvasH);
+
+   // ヘッダー帯
+   ctx.fillStyle = "#1a252f";
+   ctx.fillRect(0, 0, canvasW, headerH);
+   ctx.fillStyle = "#1abc9c";
+   ctx.fillRect(0, headerH - 3, canvasW, 3);
+
+   ctx.fillStyle = "#ffffff";
+   ctx.font = "bold 14px 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif";
+   ctx.textAlign = "left";
+   ctx.fillText("Bio-Edu Suite | Virtual Agarose Gel Electrophoresis", padX, 24);
+
+   const enzText = state.enzymeName === "NoCut" ? "NoCut (PCR only)" : state.enzymeName;
+   ctx.fillStyle = "#bdc3c7";
+   ctx.font = "11px monospace";
+   ctx.fillText(
+     `Ladder: ${state.ladderLabel}  |  Agarose: ${state.agarose.toFixed(1)}%  |  Time: ${state.runTime} min  |  Enzyme: ${enzText}`,
+     padX, 44
+   );
+
+   // ゲル上端ボーダー
+   const gelTopOffset = headerH + 14;
+   ctx.strokeStyle = "#444";
+   ctx.lineWidth = 2;
+   ctx.beginPath();
+   ctx.moveTo(padX, gelTopOffset);
+   ctx.lineTo(canvasW - padX, gelTopOffset);
+   ctx.stroke();
+
+   // 各レーン描画
+   let curX = padX;
+   state.lanes.forEach((lane, idx) => {
+     const w = lane.isMarker ? markerW : sampleW;
+     const wellW = 46;
+     const wellX = lane.isMarker ? (curX + 14) : (curX + (w - wellW) / 2);
+     const wellY = gelTopOffset + GEL_WELL_TOP;
+
+     // レーン区切り点線
+     if (idx < state.lanes.length - 1) {
+       ctx.save();
+       ctx.strokeStyle = "rgba(255,255,255,0.12)";
+       ctx.setLineDash([4, 4]);
+       ctx.lineWidth = 1;
+       ctx.beginPath();
+       ctx.moveTo(curX + w, gelTopOffset + 4);
+       ctx.lineTo(curX + w, gelTopOffset + 495);
+       ctx.stroke();
+       ctx.restore();
+     }
+
+     // レーン見出し
+     ctx.save();
+     ctx.textAlign = "center";
+     ctx.fillStyle = lane.isMarker ? "#ff9f43" : "#ecf0f1";
+     ctx.font = `${lane.isItalicTitle ? "italic " : ""}bold 11px 'Segoe UI', 'Hiragino Sans', sans-serif`;
+     const titleText = lane.titlePlain.length > 13 ? lane.titlePlain.slice(0, 11) + ".." : lane.titlePlain;
+     ctx.fillText(titleText, curX + w / 2, gelTopOffset + (lane.subLabel ? 11 : 16));
+     if (lane.subLabel) {
+       ctx.fillStyle = lane.isMarker ? "#f39c12" : (lane.isUncutLane ? "#95a5a6" : "#1abc9c");
+       ctx.font = "bold 9px monospace";
+       ctx.fillText(lane.subLabel, curX + w / 2, gelTopOffset + 21);
+     }
+     ctx.restore();
+
+     // ウェル
+     ctx.fillStyle = "#000000";
+     ctx.strokeStyle = "#555555";
+     ctx.lineWidth = 1;
+     ctx.fillRect(wellX, wellY, wellW, 8);
+     ctx.strokeRect(wellX, wellY, wellW, 8);
+
+     // バンド
+     lane.bands.forEach(b => {
+       const bandY = gelTopOffset + b.topPos;
+       const bandH = b.isRef ? 6 : 4;
+       ctx.save();
+       ctx.globalAlpha = b.opacity;
+       if (lane.isMarker) {
+         ctx.fillStyle = b.isRef ? "#ffbe76" : "#ff9f43";
+         ctx.shadowColor = "#ff9f43";
+         ctx.shadowBlur = b.isRef ? 10 : 6;
+       } else {
+         ctx.fillStyle = "#00ffff";
+         ctx.shadowColor = "#00ffff";
+         ctx.shadowBlur = 9;
+       }
+       ctx.fillRect(wellX, bandY, wellW, bandH);
+       ctx.restore();
+
+       if (lane.isMarker && b.showLabel) {
+         ctx.save();
+         ctx.textAlign = "left";
+         ctx.fillStyle = b.isRef ? "#ffbe76" : "#cccccc";
+         ctx.font = `${b.isRef ? "bold " : ""}10px monospace`;
+         ctx.fillText(formatLadderLabel(b.size), wellX + wellW + 6, bandY + bandH);
+         ctx.restore();
+       } else if (!lane.isMarker && showSizes) {
+         ctx.save();
+         ctx.textAlign = "center";
+         const txt = String(b.size);
+         ctx.font = "9px monospace";
+         const tw = ctx.measureText(txt).width + 6;
+         ctx.fillStyle = "rgba(0,0,0,0.75)";
+         ctx.fillRect(wellX + wellW / 2 - tw / 2, bandY - 12, tw, 11);
+         ctx.fillStyle = "#b2fef7";
+         ctx.fillText(txt, wellX + wellW / 2, bandY - 3);
+         ctx.restore();
+       }
+     });
+
+     curX += w;
+   });
+
+   // ゲル下端（Run-off）ライン
+   const bottomLineY = gelTopOffset + GEL_BOTTOM_Y;
+   ctx.save();
+   ctx.strokeStyle = "rgba(231, 76, 60, 0.75)";
+   ctx.setLineDash([5, 4]);
+   ctx.lineWidth = 1;
+   ctx.beginPath();
+   ctx.moveTo(padX, bottomLineY);
+   ctx.lineTo(canvasW - padX, bottomLineY);
+   ctx.stroke();
+   ctx.fillStyle = "rgba(231, 76, 60, 0.9)";
+   ctx.font = "10px monospace";
+   ctx.textAlign = "right";
+   ctx.fillText("Run-off limit", canvasW - padX, bottomLineY + 12);
+   ctx.restore();
+
+   // フッター（流出警告またはモデル出典）
+   ctx.save();
+   ctx.textAlign = "left";
+   if (state.runoffSummaries.length > 0) {
+     ctx.fillStyle = "#f1948a";
+     ctx.font = "bold 10px monospace";
+     ctx.fillText("Run-off detected: " + state.runoffSummaries.join(" / "), padX, canvasH - 18);
+   }
+   ctx.fillStyle = "#7f8c8d";
+   ctx.font = "10px monospace";
+   ctx.fillText("Mobility model: Van Winkle, Beheshti & Rill (2002)", padX, canvasH - 6);
+   ctx.restore();
+
+   // PNG保存
+   const a = document.createElement('a');
+   const enzSlug = state.enzymeName === "NoCut" ? "Uncut" : state.enzymeName;
+   a.href = canvas.toDataURL("image/png");
+   a.download = `BioEdu_VirtualGel_${enzSlug}_${state.agarose.toFixed(1)}pct_${state.runTime}min.png`;
+   document.body.appendChild(a);
+   a.click();
+   document.body.removeChild(a);
+   showToast("バーチャル電気泳動像 (PNG) を保存しました", "success");
+ }
+// === [APP3_GEL_ENGINE_END] ===
+
+
 
  async function fetchNCBI() {
  const idInput = document.getElementById('ncbiId').value.trim();
