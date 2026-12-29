@@ -2,6 +2,9 @@
 
 ## **【改訂・サルベージ履歴】**
 
+* **2026-12-30 / 全18画面・共通JS 永続化アーキテクチャ統一（1画面1正本キー完全適用）:** 専用永続化14画面（App 4〜14・React 2画面・index.html）へ `window.BIO_EDU_CUSTOM_PERSISTENCE = true` を全面適用し、汎用フォーム4画面（App 1〜3・lab_packs.html）を `js/workspace_sync.js` 単一正本へ統合してレガシー `bio_edu_draft_*` および多重イベント発火を根絶（commits: `c3c3bd9`, `11463d7`, `9045f7c`, `97f2d24`, `783867a`, `85ce2c7`, `5c25fe6`, `a0c998c`, `bcefa9b`, `a8109c2`）。
+  - [主要修正完了]: `js/session_workspace.js` の App 4/7 レガシーガード、`auth_sync.js` の13画面統合パージ、App 3 ゲル/制限酵素復元、App 6 `pagehide` 補完、App 11 二重Mantel検定抑止、App 14 / React 2画面のハイドレーション・誤トースト修正を完了。
+
 * **v39.1 (2026-12-29):** 憲法3層SSOT抜本リニューアル、Track B（Web大枠 → Cline Planモード横断調査 → 実行）の法制化、および `master_compliance_audit.py` への憲法整合性自動監査ゲート（Gate 5）導入。
   - [3層SSOTスリム化]: `AGENTS.md`（正本）/`CLAUDE.md`/`.clinerules` を約80行の軽量コアへ圧縮し完全ミラー化。`docs/guideline.md` から長大スニペットを `docs/templates_ref.md` へ分離、モデル・手順正本を `docs/workflow.md`（v5.17）へ一本化。
   - [Track B & パターン5新設]: アプリ間データ保存・遷移バグ等の横断改修向けに、Cline Planモード（`gemini-4-hydrogen / Medium` でキャッシュ維持＋`search_files` 先行）を用いる Phase B およびパターン5指示書を制定。
