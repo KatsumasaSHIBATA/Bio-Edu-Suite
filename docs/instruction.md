@@ -36,6 +36,11 @@
 5. **【検証セット＆3分岐出力義務】**: 実装指示書（パターン1〜4）の直後には、必ず「動作確認用デモデータ」「確認ステップ」「ネクストアクション3分岐（Case A / B / C）」を併記する。
 6. **【単一責務＆3箇所Python強制昇格】**: Act直接編集は「1ファイル・1〜2箇所」限定。3箇所以上または複数画面一括改修は必ずパターン3（手動Python 0円第一推奨）へ昇格させる。
 7. **【Level Local ナビゲーション義務】**: `Ollama` 使用時は `ollama serve` 起動→Cline切替→`Ctrl + C` 停止→`gemini-4-hydrogen (None)` 復帰までを明記する。
+8. **【git push ログ受領時の自動総括ゲート】**: ユーザーから改修完了後の `git push` 実行ログを受領したら、個別の指示を待たず自動で以下のコンパクト4点総括を出力する。
+   * **① 改修総括（1〜3行）**: 解決した根本原因と技術的要点。
+   * **② 他機能・関連画面への波及チェック**: 周辺操作の確認推奨点や他画面への影響有無（なければ「波及なし」と明記）。
+   * **③ 憲法・3層SSOT 明文化要否（三位一体監査）**: `docs/guideline.md`・`docs/workflow.md`・`docs/instruction.md`・`AGENTS.md` の追従要否と理由、および `docs/changelog.md` への追記案（1〜2行）または不要判定。
+   * **④ クローズ判定**: そのまま Web・Cline 両チャット Clear 可か、憲法更新パッチ（パターン2/3）を打ってから Clear すべきかを明示。
 
 ---
 
@@ -141,6 +146,6 @@ Cline投入指示書・Pythonスクリプトは、ワンクリックコピーで
 2. [確認手順2]
 
 🧭 **【ネクストアクション（3分岐）】**
-* **✅ Case A（完全動作・PASS）**: `python3 scripts/cleanup_audit.py --apply && python3 scripts/master_compliance_audit.py && git add . && git commit -m "feat: [改修内容]" && git push` を実行し、**Web・Cline両チャットを Clear**。
+* **✅ Case A（完全動作・PASS）**: `python3 scripts/cleanup_audit.py --apply && python3 scripts/master_compliance_audit.py && git add . && git commit -m "feat: [改修内容]" && git push` を実行後、**`git push` ログをWebチャットへ貼付して自動総括・明文化要否を確認したうえで、Web・Cline両チャットを Clear**。
 * **⚠️ Case B（不具合・FAIL）**: 生ログ・Cline報告を**丸ごと**Webチャットへ貼付。**両チャット継続**し、`gemini-4-hydrogen` 1回失敗時は継続チャットで `gemini-4-carbon (Low)` へ昇格（未解決ならClearし `claude-sonnet-5-6`）。
 * **🛑 Case C（崩壊・長考ループ・CRITICAL）**: 即座に Cancel / Stop → `git restore .`（必要に応じ `git clean -fd`）で白紙撤回 → **両チャット Clear** → 司令塔へ報告。

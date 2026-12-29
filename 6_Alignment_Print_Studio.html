@@ -2001,7 +2001,7 @@ input[type="submit"]:disabled:active {
         const keyword = breakKeywordInput.value.trim();
         let html = '';
 
-        if (keyword) {
+        if (keyword && text.includes(keyword)) {
             const lines = text.split('\n');
             let currentBlock = '';
             

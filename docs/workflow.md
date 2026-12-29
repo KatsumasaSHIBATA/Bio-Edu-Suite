@@ -15,6 +15,7 @@
   1. アプリHTML/JS全文をWebチャットで直接出力せず、Cline指示書または完成形Pythonスクリプトを独立した単一コードブロックで出力する。
   2. **勇み足禁止**: Track A の Act実装指示書は、対象アプリの最新コード（該当関数または骨格）受領後に出力する（※Track B の読み取り専用 Plan 調査指示書はコード受領前の発行を許可）。
   3. 実装指示書には必ず「動作確認用デモデータ」「確認ステップ」「ネクストアクション3分岐（Case A / B / C）」を併記する。
+  4. **git push ログ自動総括ゲート**: 改修完了後の `git push` 実行ログを受領したら、個別指示を待たず自動でコンパクト4点総括（①改修総括1〜3行、②他機能・関連画面への波及チェック、③憲法3層SSOT・`docs/changelog.md` 明文化要否、④Clear可否のクローズ判定）を出力する。
 
 ### **2. 🔀 2トラック開発ルーティング（Track A / Track B）**
 
@@ -79,12 +80,12 @@
   1. Web司令塔が「大枠方針＋調査観点＋死守すべき憲法」を記載した **パターン5（Plan調査指示書）** を出力する。
   2. Clineを **Planモード**（`gemini-4-hydrogen / Medium`）にして投入し、`search_files` による全18画面・共通JSの実態調査と修正計画書を出力させる。
   3. ユーザーが計画書を確認（必要に応じWeb司令塔へ丸ごと貼って憲法違反・抜け漏れをセカンドオピニオン監査）し、承認後に Phase C または Phase C-Batch へ移行する。
-* **Phase C（Track A / 局所実装：1ファイル・1〜2箇所）**: Cline **Actモード**（`gemini-4-hydrogen / None`）で差分適用→デモデータ検証→3分岐アクション（Case A: 監査＆Commit/Push＆Clear / Case B: 生ログ丸ごと貼付＆継続→1回失敗で `gemini-4-carbon / Low` 昇格→未解決ならClearし `claude-sonnet-5-6` / Case C: 即Stop＆`git restore .`＆Clear）。
+* **Phase C（Track A / 局所実装：1ファイル・1〜2箇所）**: Cline **Actモード**（`gemini-4-hydrogen / None`）で差分適用→デモデータ検証→3分岐アクション（Case A: 監査＆Commit/Push→Pushログ貼付で自動総括確認＆Clear / Case B: 生ログ丸ごと貼付＆継続→1回失敗で `gemini-4-carbon / Low` 昇格→未解決ならClearし `claude-sonnet-5-6` / Case C: 即Stop＆`git restore .`＆Clear）。
 * **Phase C-Batch（複数画面一括改修 または 3箇所以上）**:
   * **ルート①（手動コピペ・第一推奨・0円）**: `scripts/_patch_runner.py` 保存 → `python3 scripts/_patch_runner.py` → `git diff` → `python3 scripts/cleanup_audit.py --apply && python3 scripts/master_compliance_audit.py`。
   * **ルート②（Cline無人代行）**: Actモード `gemini-4-hydrogen / None` で作成・実行・消去・監査まで実施。
 * **Phase D（ログ解析リカバリー）**: Case B時はWebチャット継続で生ログ丸ごと貼付→司令塔が最小差分リカバリー指示を発行。
-* **Phase E（三位一体監査＆Gate 5）**: 改修完了直後に `docs/guideline.md`・`docs/workflow.md`・`docs/instruction.md`・`AGENTS.md` ミラー群の追従要否を点検し、`master_compliance_audit.py` で ALL GREEN を確認する。
+* **Phase E（三位一体監査＆Gate 5・自動総括クローズ）**: 改修完了・`master_compliance_audit.py` ALL GREEN・`git push` の直後に、`git push` ログを Web 司令塔へ貼付する。司令塔が自動でコンパクト4点総括（改修総括・波及チェック・`docs/guideline.md` / `docs/workflow.md` / `docs/instruction.md` / `AGENTS.md` ミラー群および `docs/changelog.md` の追従要否・Clear可否判定）を出力し、明文化不要なら Web・Cline 両チャットを Clear してクローズする。
 
 ---
 
