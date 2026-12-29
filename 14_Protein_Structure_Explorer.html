@@ -2580,8 +2580,11 @@ function closeFeedbackForm() {
         };
     }
 
+    let app14HydratedOnce = false;
+
     // 画面離脱時の瞬間セッション保存
     function saveApp14Session() {
+        if (window.isResetting || window.isHydrating) return;
         try {
             const pdbInput = document.getElementById('pdbId');
             const pdbVal = pdbInput ? pdbInput.value.trim() : "";
@@ -2622,6 +2625,7 @@ function closeFeedbackForm() {
     }
     // 復元処理（ハイドレーション）
     function applyPendingHydration(state) {
+        window.isHydrating = true;
         try {
             if (!state) return;
 
@@ -2692,6 +2696,8 @@ function closeFeedbackForm() {
             }
         } catch (e) {
             console.warn('[AutoSave] App14 apply hydration failed:', e);
+        } finally {
+            window.isHydrating = false;
         }
     }
 
@@ -2709,16 +2715,21 @@ function closeFeedbackForm() {
     }
 
     // ページ訪問時のトリガー
-    function triggerRestore() {
+    function triggerRestore(forceRestore = false) {
+        if (!forceRestore && app14HydratedOnce) return;
         try {
             const raw = sessionStorage.getItem(AUTOSAVE_KEY);
             if (!raw) return;
             const state = JSON.parse(raw);
             if (!state) return;
 
-            // 既に何らかのモデルが読み込まれている場合は上書きしない
-            if (typeof viewer !== 'undefined' && viewer && viewer.getModel(0)) return;
+            // 通常ロード時は既に読み込まれたモデルを上書きしない（クラウド/プリセット同期時は上書き許可）
+            if (!forceRestore && typeof viewer !== 'undefined' && viewer && viewer.getModel(0)) {
+                app14HydratedOnce = true;
+                return;
+            }
 
+            app14HydratedOnce = true;
             window._pendingHydrationState = state;
 
             if (state.sourceType === 'online' && state.pdbId) {
@@ -2739,15 +2750,28 @@ function closeFeedbackForm() {
         }
     }
 
+    window.saveApp14Session = saveApp14Session;
+    window.restoreApp14Session = triggerRestore;
+
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') saveApp14Session();
     });
     window.addEventListener('pagehide', saveApp14Session);
+    window.addEventListener('pageshow', (e) => {
+        if (e.persisted) {
+            app14HydratedOnce = false;
+            setTimeout(() => triggerRestore(false), 120);
+        }
+    });
 
     // ロード完了後にWebGLと3Dmolの準備を待って自動復元を発火
     window.addEventListener('load', () => {
-        setTimeout(triggerRestore, 200);
+        setTimeout(() => triggerRestore(false), 200);
     });
+
+    // [Bio-Edu Suite v39.1] Cloud / Preset Hydration (SSOT: bio_edu_autosave_app14_full)
+    window.addEventListener('bio_edu_cloud_synced', () => triggerRestore(true));
+    window.addEventListener('bio_edu_preset_loaded', () => triggerRestore(true));
 
     // 初期化ボタン対応
     const origConfirm = window.confirmDataReset;
@@ -2862,6 +2886,7 @@ function closeFeedbackForm() {
 
 
   <!-- /* [Bio-Edu Suite v38.2] Session-Persistent Workspace Standard */ -->
+  <script>window.BIO_EDU_CUSTOM_PERSISTENCE = true;</script>
   <script src="js/session_workspace.js"></script>
 <!-- Bio-Edu Suite Context Menu Guard (Guideline 10.1) -->
 <script id="bio-edu-contextmenu-guard">
