@@ -10,6 +10,7 @@
         fileName = 'dashboard';
     }
     const STORE_KEY = 'bio_edu_workspace_' + fileName;
+    const EXCLUDED_MODAL_SELECTOR = '#confirmModal, #accountModal, #feedbackModal, .modal, .modal-overlay, [id$="Modal"], [role="dialog"]';
     
     let saveTimeout;
     
@@ -20,7 +21,7 @@
             if (!el.id && !el.name) return;
             // セキュリティ、送信ボタン、モーダル一時要素を除外
             if (['password', 'file', 'submit', 'button'].includes(el.type)) return;
-            if (el.closest('#confirmModal') || el.closest('#accountModal')) return;
+            if (el.closest(EXCLUDED_MODAL_SELECTOR)) return;
             
             const key = el.id || el.name;
             if (el.type === 'checkbox' || el.type === 'radio') {
@@ -34,7 +35,7 @@
 
     // 3. デバウンス付き保存（入力中）
     function saveWorkspace() {
-        if (window.isResetting) return;
+        if (window.isResetting || window.BIO_EDU_CUSTOM_PERSISTENCE === true) return;
         clearTimeout(saveTimeout);
         saveTimeout = setTimeout(() => {
             sessionStorage.setItem(STORE_KEY, JSON.stringify(collectState()));
@@ -45,7 +46,7 @@
 
     // 4. 瞬間保存（離脱時）
     function instantSave() {
-        if (window.isResetting) return;
+        if (window.isResetting || window.BIO_EDU_CUSTOM_PERSISTENCE === true) return;
         sessionStorage.setItem(STORE_KEY, JSON.stringify(collectState()));
         if (typeof window.saveCurrentWorkspace === 'function') {
             window.saveCurrentWorkspace();
@@ -54,6 +55,7 @@
 
     // 5. ハイドレーション（復元）
     function restoreWorkspace() {
+        if (window.BIO_EDU_CUSTOM_PERSISTENCE === true) return;
         const stored = sessionStorage.getItem(STORE_KEY);
         if (!stored) return;
         
@@ -63,7 +65,7 @@
             const restoredElements = [];
             Object.keys(state).forEach(key => {
                 const el = document.getElementById(key) || document.querySelector(`[name="${key}"]`);
-                if (el) {
+                if (el && !el.closest(EXCLUDED_MODAL_SELECTOR)) {
                     if (el.type === 'checkbox' || el.type === 'radio') {
                         el.checked = state[key];
                     } else {
@@ -75,6 +77,7 @@
 
             // 各要素に対して input および change イベントをディスパッチして計算・描画エンジンを再実行
             restoredElements.forEach(el => {
+                if (el.closest(EXCLUDED_MODAL_SELECTOR)) return;
                 try {
                     el.dispatchEvent(new Event('input', { bubbles: true }));
                     el.dispatchEvent(new Event('change', { bubbles: true }));
@@ -85,13 +88,14 @@
             window.dispatchEvent(new CustomEvent('bio_edu_workspace_restored', { detail: state }));
         } catch (e) {
             console.error("Workspace restore error:", e);
+        } finally {
+            window.isHydrating = false;
         }
-        window.isHydrating = false;
     }
 
     // 6. ライフサイクルイベントの監視
     function handleUserEdit() {
-        if (window.isHydrating) return;
+        if (window.isHydrating || window.BIO_EDU_CUSTOM_PERSISTENCE === true) return;
         try {
             localStorage.setItem('bio_edu_last_user_edit', Date.now().toString());
         } catch(e) {}

@@ -3,6 +3,7 @@
     const PATH = window.location.pathname;
     const APP_FILE = PATH.split('/').pop() || 'index.html';
     const KEY_PREFIX = 'bio_edu_ws_' + APP_FILE;
+    const EXCLUDED_MODAL_SELECTOR = '#confirmModal, #accountModal, #feedbackModal, .modal, .modal-overlay, [id$="Modal"], [role="dialog"]';
 
     // --- 1. 共通セッションストレージAPI (手動バケツリレー境界を死守し個別アプリ内に限定) ---
     window.BioEduWorkspace = {
@@ -196,7 +197,7 @@
         const inputs = document.querySelectorAll('textarea, input, select');
         const snap = {};
         inputs.forEach(el => {
-            if (!el.id || el.closest('#confirmModal') || el.closest('#accountModal') || el.closest('#feedbackModal') || el.id === 'pdbId') {
+            if (!el.id || el.closest(EXCLUDED_MODAL_SELECTOR) || el.id === 'pdbId') {
                 return;
             }
             if (el.type === 'file' || el.type === 'password' || el.type === 'button' || el.type === 'submit') {
@@ -212,14 +213,14 @@
     }
 
     function saveWorkspaceSnapshot() {
-        if (window.isResetting) return;
+        if (window.isResetting || window.BIO_EDU_CUSTOM_PERSISTENCE === true) return;
         const snap = captureDomSnapshot();
         window.BioEduWorkspace.save('dom_inputs', snap);
         triggerCloudSync();
     }
 
     function debouncedSave() {
-        if (window.isResetting || window.__bio_restoring_state) return;
+        if (window.isResetting || window.__bio_restoring_state || window.BIO_EDU_CUSTOM_PERSISTENCE === true) return;
         if (debounceTimer) clearTimeout(debounceTimer);
         debounceTimer = setTimeout(() => {
             saveWorkspaceSnapshot();
@@ -227,17 +228,8 @@
     }
 
     function triggerCloudSync() {
-        if (window.BioEduAuthSync && typeof window.BioEduAuthSync.saveCurrentWorkspace === 'function') {
-            const data = {};
-            Object.keys(sessionStorage).forEach(k => {
-                if (k.startsWith('bio_edu_ws_')) {
-                    try {
-                        data[k] = JSON.parse(sessionStorage.getItem(k));
-                    } catch(e) {}
-                }
-            });
-            window.BioEduAuthSync.saveCurrentWorkspace(data);
-        }
+        // Local Fortress: 自動クラウド通信を抑止（手動同期のみ許可）
+        return;
     }
 
     // 150ms デバウンスによる入力変更監視
@@ -266,27 +258,34 @@
 
     // 起動時ハイドレーション（UIステート復元・サイレント再計算）
     window.addEventListener('DOMContentLoaded', () => {
-        const snap = window.BioEduWorkspace.load('dom_inputs');
-        if (snap) {
-            window.__bio_restoring_state = true;
-            Object.keys(snap).forEach(id => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                const record = snap[id];
-                if (typeof record === 'object' && record !== null) {
-                    if (record.type === 'checkbox' || record.type === 'radio') {
-                        el.checked = record.checked;
-                    } else if (record.value !== undefined) {
-                        el.value = record.value;
-                    }
-                } else if (typeof record === 'string') {
-                    el.value = record;
+        if (window.BIO_EDU_CUSTOM_PERSISTENCE !== true) {
+            const snap = window.BioEduWorkspace.load('dom_inputs');
+            if (snap) {
+                window.__bio_restoring_state = true;
+                window.isHydrating = true;
+                try {
+                    Object.keys(snap).forEach(id => {
+                        const el = document.getElementById(id);
+                        if (!el || el.closest(EXCLUDED_MODAL_SELECTOR)) return;
+                        const record = snap[id];
+                        if (typeof record === 'object' && record !== null) {
+                            if (record.type === 'checkbox' || record.type === 'radio') {
+                                el.checked = record.checked;
+                            } else if (record.value !== undefined) {
+                                el.value = record.value;
+                            }
+                        } else if (typeof record === 'string') {
+                            el.value = record;
+                        }
+                        // サイレント再計算・再描画トリガー
+                        el.dispatchEvent(new Event('input', { bubbles: true }));
+                        el.dispatchEvent(new Event('change', { bubbles: true }));
+                    });
+                } finally {
+                    window.__bio_restoring_state = false;
+                    window.isHydrating = false;
                 }
-                // サイレント再計算・再描画トリガー
-                el.dispatchEvent(new Event('input', { bubbles: true }));
-                el.dispatchEvent(new Event('change', { bubbles: true }));
-            });
-            window.__bio_restoring_state = false;
+            }
         }
 
         // 初期化ボタンが押された時のみセッションストレージを完全破棄
