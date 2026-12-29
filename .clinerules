@@ -29,7 +29,10 @@ UIテキスト・ラベル・`.rationale-text`・`.bench-tip` では以下を厳
 
 ## 4. ローカル要塞化（Local Fortress）＆手動オンデマンド同期
 - **自動クラウド通信・OAuthの全面禁止**: `onSnapshot` 常時監視、`bio_edu_request_save` 自動送信、入室時自動上書き、Googleログイン、およびBFCacheを阻害する `beforeunload` / `unload` を混入させない。
-- **100%ローカル完結**: 日常保存と画面遷移は `localStorage` / `sessionStorage` / `IndexedDB`（`BioEdu_IndexedDB`）のみで完結させる（キー規則: `bio_edu_workspace_<app_name>`、`index.html` は `bio_edu_workspace_dashboard` 正規化）。専用フルステート保存を持つ画面を汎用保存スクリプトの古いキャッシュで上書きしない。
+- **100%ローカル完結**: 日常保存と画面遷移は `localStorage` / `sessionStorage` / `IndexedDB`（`BioEdu_IndexedDB`）のみで完結させる（汎用キー: `bio_edu_workspace_<app_name>`、`index.html` は `bio_edu_workspace_dashboard` 正規化）。
+- **`window.BIO_EDU_CUSTOM_PERSISTENCE = true` 義務化**: 専用保存を持つ全13画面（App 4〜14、`Human_Evolution_Lab`、`Morphological_Evolution_Lab`）は共通JS読込前に `window.BIO_EDU_CUSTOM_PERSISTENCE = true;` を宣言し、共通JS全フックを物理遮断＋`pagehide` 退避・`isHydrating` ガード（二重再計算/強制クリック禁止）を徹底する。
+- **1画面1正本キー（`bio_edu_draft_*` 新設禁止）**: 専用永続化画面は各専用キーを唯一の正本とし、`bio_edu_draft_*` を新設・併存させない。汎用画面（App 1〜3、`lab_packs.html`）は `js/workspace_sync.js` 単一正本、`index.html` は重複 `pagehide` を単一化する。
+- **`auth_sync.js` 除外・パージ同期**: `sanitizeSessionMap()` と `applySessionMapToBrowser()` に専用正本キーを持つ全13画面を網羅登録し、全専用画面で `bio_edu_cloud_synced` / `bio_edu_preset_loaded` を購読して復元・再描画する。
 - **完全手動同期＆単一正本**: Firestore通信は `#accountModal` 内の明示ボタン（「現在の作業をクラウドに保存」「クラウドから作業を復元」「登録・発行」「読込」）押下時のみ実行する。教員プリセットの正本は `/master_tasks/{taskCode}` のみに一元化する。
 - **非破壊ストレージ＆出力ペア義務**: 通信最適化のためにローカル実画像・元データを消去しない。データ出力画面は「コピーボタン（二重シート型SVG）」＋「ローカルファイル保存ボタン（フロッピー型SVG）」のペア設置を徹底し、解析画面（⑤〜⑭）は完全空箱（デモボタン禁止）とする。
 

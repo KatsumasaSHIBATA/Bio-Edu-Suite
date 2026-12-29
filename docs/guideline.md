@@ -108,11 +108,15 @@ UIテキスト、ラベル、プレースホルダー、`.rationale-text`、`.be
 3. **初期サンプル復元導線**: 未保存時（`bio_edu_samples_cleared` 不在時）の自動復元と空状態時の手動復元ボタン（`restoreDefaultSamples`）を常備する。
 
 ### **7.3 ローカル要塞化（Local Fortress）＆同一セッション内ステート完全保持**
-1. **100%ローカル完結**: 日常保存と画面遷移は外部通信ゼロで `localStorage` / `sessionStorage` / `IndexedDB`（`BioEdu_IndexedDB`）のみで完結させる。
-2. **キー命名と正規化**: 共通キーは `bio_edu_workspace_<app_name>`（ルート/`index.html` は `bio_edu_workspace_dashboard` 正規化）。`input`/`change` 150msデバウンスおよび `pagehide`/`visibilitychange` で保存し、`DOMContentLoaded` で `isHydrating = true` ガード下に復元する（`unload`/`beforeunload` 禁止）。
-3. **リッチステート完全シリアライズ**: テキストだけでなく描画・解析オブジェクト（⑧の `clusters`/`distanceMatrix`/`newick` 等、⑦の `localDB`/`currentResults` 等）を丸ごと保存・復元する。
-4. **大容量 `IndexedDB` 定着と上書き遮断**: `.ab1` 波形やカスタムDB等は `BioEdu_IndexedDB` へ保存。専用フルステート保存を持つ画面（①, ④, ⑤, ⑦, ⑧, ⑩等）を汎用保存スクリプト（`workspace_sync.js` 等）の古い初期キャッシュが上書きすることを物理遮断する。
-5. **長時間処理中の離脱警告**: Worker計算・外部API実行中の遷移時は `#confirmModal` で警告し、同意時は計算前状態へ戻す（完了済み結果は破棄しない）。
+1. **100%ローカル完結・大容量 `IndexedDB` 定着・リッチステート保存**: 日常保存と画面遷移は外部通信ゼロで `localStorage` / `sessionStorage` / `IndexedDB`（`BioEdu_IndexedDB`：`.ab1` 波形やカスタムDB等）のみで完結させる。テキストだけでなく描画・解析オブジェクト（⑧の `clusters`/`distanceMatrix`/`newick` 等、⑦の `localDB`/`currentResults` 等）を丸ごと保存・復元する。
+2. **原則1：カスタム永続化オプトイン宣言（`BIO_EDU_CUSTOM_PERSISTENCE`）の義務化**: 独自の専用セッション保存（`saveAppXSession`、React `useEffect`＋IndexedDB 等）を持つ全13画面（App 4〜14、`Human_Evolution_Lab.html`、`Morphological_Evolution_Lab.html`）は、共通JS（`js/session_workspace.js`, `js/workspace_sync.js`）読込より前に必ず `window.BIO_EDU_CUSTOM_PERSISTENCE = true;` を宣言する。共通JS側は汎用フォーム監視・ハイドレーションだけでなく、アプリ固有レガシーブロック（App 4 / App 7 ブロック等）を含む全フック冒頭で `if (window.BIO_EDU_CUSTOM_PERSISTENCE === true) return;` により物理遮断する。
+3. **原則2：1画面1正本キー原則とレガシー `bio_edu_draft_*` の廃止**:
+   - **専用永続化画面**: 各アプリの専用正本キー（`bio_edu_workspace_app4`, `bio_edu_autosave_app5`, `bio_edu_autosave_app6`, `bio_edu_autosave_app7_full`〜`app14_full`, `bio_edu_workspace_human_evolution`, `bio_edu_workspace_evolution_lab`）を唯一の正本とし、インラインの `bio_edu_draft_*` ブロックを新設・併存させない。
+   - **汎用フォーム画面（App 1〜3、`lab_packs.html`）**: `js/workspace_sync.js`（共通キー `bio_edu_workspace_<app_name>`）を単一正本とし、インライン `bio_edu_draft_*` および `js/session_workspace.js` との多重イベント発火を解消する（`input`/`change` 150msデバウンス＋`pagehide`/`visibilitychange` 保存）。
+   - **ダッシュボード（`index.html`）**: `bio_edu_workspace_dashboard` 正規化および `bio_edu_workspace_dashboard_samples` 等との重複 `pagehide` リスナーを単一化する。
+4. **原則3：非破壊ハイドレーション・二重再計算防止・`pagehide` 退避保証**: 復元処理は必ず `window.isHydrating = true` ガード下で実行し、復元後の描画は `pageshow` と `load` で二重発火させない（`e.persisted` 判定または実行済みフラグで1回に制御）。重い解析計算（Mantel検定・系統樹構築・3D描画等）の再実行を誘発する強制 `runBtn.click()` は避け、保存済み解析オブジェクトから描画関数のみを再駆動する。また、`unload` / `beforeunload` は全面禁止とし、専用永続化画面は `pagehide` での退避経路を必ず確保する。
+5. **原則4：`auth_sync.js` との完全同期（除外・パージリスト網羅＋イベント購読）**: `auth_sync.js` の `sanitizeSessionMap()`（汎用キー除外）および `applySessionMapToBrowser()`（競合キャッシュパージ）に、専用正本キーを持つ全13画面（App 4〜14、`Human_Evolution_Lab`、`Morphological_Evolution_Lab`）を網羅登録し、クラウド復元時の過去キャッシュ巻き戻りを根絶する。専用永続化画面はすべて `bio_edu_cloud_synced` および `bio_edu_preset_loaded` イベントを購読して自身の復元関数を呼び出す。
+6. **長時間処理中の離脱警告**: Worker計算・外部API実行中の遷移時は `#confirmModal` で警告し、同意時は計算前状態へ戻す（完了済み結果は破棄しない）。
 
 ### **7.4 全アプリ共通「コピー」＋「ローカルファイル保存」ペア義務化**
 1. データ出力画面は「コピーボタン（二重シート型SVG / `.btn-secondary`）」と「ローカルファイル保存ボタン（フロッピー型SVG / `.btn-success` or `.btn-secondary`）」を必ずペア並置する。
