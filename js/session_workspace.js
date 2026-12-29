@@ -44,8 +44,9 @@
     };
 
     // --- 2. アプリ④ Sanger Trace Editor 専用の波形・キュレーション完全永続化 ---
-    if (APP_FILE.includes('4_Sanger_Trace_Editor')) {
+    if (APP_FILE.includes('4_Sanger_Trace_Editor') && window.BIO_EDU_CUSTOM_PERSISTENCE !== true) {
         function saveApp4Workspace() {
+            if (window.BIO_EDU_CUSTOM_PERSISTENCE === true) return;
             try {
                 if (window.ab1Data && window.currentFileName) {
                     const serializedTraces = {};
@@ -78,6 +79,7 @@
             }
         }
         function restoreApp4Workspace() {
+            if (window.BIO_EDU_CUSTOM_PERSISTENCE === true) return;
             try {
                 const saved = window.BioEduWorkspace.load('app4_state');
                 if (!saved || !saved.ab1Data) return;
@@ -151,8 +153,9 @@
 
 
     // --- 3. アプリ⑦ Virtual BLAST Explorer 専用のローカルDB自動永続化 ---
-    if (APP_FILE.includes('7_Virtual_BLAST_Explorer')) {
+    if (APP_FILE.includes('7_Virtual_BLAST_Explorer') && window.BIO_EDU_CUSTOM_PERSISTENCE !== true) {
         function saveApp7Workspace() {
+            if (window.BIO_EDU_CUSTOM_PERSISTENCE === true) return;
             try {
                 if (Array.isArray(window.localDB) && window.localDB.length > 0) {
                     window.BioEduWorkspace.save('app7_local_db', {
@@ -166,6 +169,7 @@
         }
 
         function restoreApp7Workspace() {
+            if (window.BIO_EDU_CUSTOM_PERSISTENCE === true) return;
             try {
                 const saved = window.BioEduWorkspace.load('app7_local_db');
                 if (!saved || !Array.isArray(saved.db) || saved.db.length === 0) return;

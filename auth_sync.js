@@ -284,16 +284,36 @@ function triggerCurrentAppRestore() {
   }
 }
 
+const CUSTOM_PERSISTENCE_RULES = [
+  { primaryKey: 'bio_edu_workspace_app4', fileToken: '4_Sanger_Trace_Editor', extraKeys: [] },
+  { primaryKey: 'bio_edu_autosave_app5', fileToken: '5_DNA_Alignment_Studio', extraKeys: [] },
+  { primaryKey: 'bio_edu_autosave_app6', fileToken: '6_Alignment_Print_Studio', extraKeys: [] },
+  { primaryKey: 'bio_edu_autosave_app7_full', fileToken: '7_Virtual_BLAST_Explorer', extraKeys: [] },
+  { primaryKey: 'bio_edu_autosave_app8_full', fileToken: '8_Phylogenetic_Tree_Builder', extraKeys: ['bio_edu_workspace_app8_custom'] },
+  { primaryKey: 'bio_edu_autosave_app9_full', fileToken: '9_Morphometrics_Studio', extraKeys: [] },
+  { primaryKey: 'bio_edu_autosave_app10_full', fileToken: '10_integrative_taxonomy_studio', extraKeys: [] },
+  { primaryKey: 'bio_edu_autosave_app11_full', fileToken: '11_Comparative_Variant_Analyzer', extraKeys: [] },
+  { primaryKey: 'bio_edu_autosave_app12_full', fileToken: '12_Statistical_Genetics_Lab', extraKeys: [] },
+  { primaryKey: 'bio_edu_autosave_app13_full', fileToken: '13_Central_Dogma_Simulator', extraKeys: [] },
+  { primaryKey: 'bio_edu_autosave_app14_full', fileToken: '14_Protein_Structure_Explorer', extraKeys: [] },
+  { primaryKey: 'bio_edu_workspace_human_evolution', fileToken: 'Human_Evolution_Lab', extraKeys: [] },
+  { primaryKey: 'bio_edu_workspace_evolution_lab', fileToken: 'Morphological_Evolution_Lab', extraKeys: [] }
+];
+
+function isConflictingGenericKey(origKey, rule) {
+  if (!origKey || origKey === rule.primaryKey || origKey === rule.primaryKey + '_backup') {
+    return false;
+  }
+  if (origKey.toLowerCase().includes(rule.fileToken.toLowerCase())) return true;
+  if (Array.isArray(rule.extraKeys) && rule.extraKeys.includes(origKey)) return true;
+  return false;
+}
+
 function sanitizeSessionMap(rawSessionObj) {
   if (!rawSessionObj || typeof rawSessionObj !== 'object') return {};
   const cleaned = {};
   const allOrigKeys = Object.keys(rawSessionObj).map(k => k.replace(/__dot__/g, '.'));
-
-  const hasApp4 = allOrigKeys.includes('bio_edu_workspace_app4');
-  const hasApp5 = allOrigKeys.includes('bio_edu_autosave_app5');
-  const hasApp7 = allOrigKeys.includes('bio_edu_autosave_app7_full');
-  const hasApp8 = allOrigKeys.includes('bio_edu_autosave_app8_full');
-  const hasApp10 = allOrigKeys.includes('bio_edu_autosave_app10_full');
+  const activeRules = CUSTOM_PERSISTENCE_RULES.filter(rule => allOrigKeys.includes(rule.primaryKey));
 
   Object.keys(rawSessionObj).forEach((rawKey) => {
     const origKey = rawKey.replace(/__dot__/g, '.');
@@ -301,11 +321,7 @@ function sanitizeSessionMap(rawSessionObj) {
       return;
     }
 
-    if (hasApp4 && origKey.includes('4_Sanger_Trace_Editor')) return;
-    if (hasApp5 && origKey.includes('5_DNA_Alignment_Studio')) return;
-    if (hasApp7 && origKey.includes('7_Virtual_BLAST_Explorer')) return;
-    if (hasApp8 && (origKey.includes('8_Phylogenetic_Tree_Builder') || origKey === 'bio_edu_workspace_app8_custom')) return;
-    if (hasApp10 && origKey.includes('10_integrative_taxonomy_studio')) return;
+    if (activeRules.some(rule => isConflictingGenericKey(origKey, rule))) return;
 
     let val = rawSessionObj[rawKey];
     if (typeof val !== 'string') {
@@ -498,20 +514,13 @@ function applySessionMapToBrowser(sessionSource, remoteTime) {
     }
   });
 
-  if (sessionStorage.getItem('bio_edu_autosave_app7_full')) {
-    sessionStorage.removeItem('bio_edu_workspace_7_Virtual_BLAST_Explorer');
-    sessionStorage.removeItem('bio_edu_ws_7_Virtual_BLAST_Explorer.html_dom_inputs');
-    sessionStorage.removeItem('bio_edu_draft_7_Virtual_BLAST_Explorer.html');
-  }
-  if (sessionStorage.getItem('bio_edu_workspace_app4')) {
-    sessionStorage.removeItem('bio_edu_workspace_4_Sanger_Trace_Editor');
-    sessionStorage.removeItem('bio_edu_ws_4_Sanger_Trace_Editor.html_dom_inputs');
-    sessionStorage.removeItem('bio_edu_draft_4_Sanger_Trace_Editor.html');
-  }
-  if (sessionStorage.getItem('bio_edu_autosave_app5')) {
-    sessionStorage.removeItem('bio_edu_workspace_5_DNA_Alignment_Studio');
-    sessionStorage.removeItem('bio_edu_ws_5_DNA_Alignment_Studio.html_dom_inputs');
-    sessionStorage.removeItem('bio_edu_draft_5_DNA_Alignment_Studio.html');
+  const activeRestoreRules = CUSTOM_PERSISTENCE_RULES.filter(rule => sessionStorage.getItem(rule.primaryKey));
+  if (activeRestoreRules.length > 0) {
+    Object.keys(sessionStorage).forEach((k) => {
+      if (activeRestoreRules.some(rule => isConflictingGenericKey(k, rule))) {
+        sessionStorage.removeItem(k);
+      }
+    });
   }
 
   const ts = (remoteTime || Date.now()).toString();
