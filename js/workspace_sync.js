@@ -3,6 +3,7 @@
 // 全アプリ共通の作業状態永続化・自動ハイドレーション機構
 
 (function() {
+    window.BIO_EDU_WORKSPACE_SYNC_ACTIVE = true;
     // 1. キーの動的生成（ダッシュボード例外を安全にハンドリング）
     const path = window.location.pathname;
     let fileName = path.split('/').pop().replace('.html', '');

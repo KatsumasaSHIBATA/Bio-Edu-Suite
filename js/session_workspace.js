@@ -217,14 +217,14 @@
     }
 
     function saveWorkspaceSnapshot() {
-        if (window.isResetting || window.BIO_EDU_CUSTOM_PERSISTENCE === true) return;
+        if (window.isResetting || window.BIO_EDU_CUSTOM_PERSISTENCE === true || window.BIO_EDU_WORKSPACE_SYNC_ACTIVE === true) return;
         const snap = captureDomSnapshot();
         window.BioEduWorkspace.save('dom_inputs', snap);
         triggerCloudSync();
     }
 
     function debouncedSave() {
-        if (window.isResetting || window.__bio_restoring_state || window.BIO_EDU_CUSTOM_PERSISTENCE === true) return;
+        if (window.isResetting || window.__bio_restoring_state || window.BIO_EDU_CUSTOM_PERSISTENCE === true || window.BIO_EDU_WORKSPACE_SYNC_ACTIVE === true) return;
         if (debounceTimer) clearTimeout(debounceTimer);
         debounceTimer = setTimeout(() => {
             saveWorkspaceSnapshot();
@@ -262,7 +262,7 @@
 
     // 起動時ハイドレーション（UIステート復元・サイレント再計算）
     window.addEventListener('DOMContentLoaded', () => {
-        if (window.BIO_EDU_CUSTOM_PERSISTENCE !== true) {
+        if (window.BIO_EDU_CUSTOM_PERSISTENCE !== true && window.BIO_EDU_WORKSPACE_SYNC_ACTIVE !== true) {
             const snap = window.BioEduWorkspace.load('dom_inputs');
             if (snap) {
                 window.__bio_restoring_state = true;
