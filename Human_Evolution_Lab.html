@@ -1032,7 +1032,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // [Bio-Edu Suite v38.2] Human Evolution Cloud Hydration
         useEffect(() => {
-            const handleCloudSync = () => {
+            const handleCloudSync = (e) => {
+                const isExplicitSync = !e || e.type === 'bio_edu_cloud_synced' || e.type === 'bio_edu_preset_loaded';
+                if (e && e.type === 'pageshow' && !e.persisted) return;
                 loadImageFromIndexedDB('human_evolution_digitizer_img').then((cachedImg) => {
                     if (cachedImg && !window.isResetting) {
                         setUploadedImage(cachedImg);
@@ -1045,7 +1047,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (parsed.measurements) setMeasurements(parsed.measurements);
                         if (parsed.measureMode) setMeasureMode(parsed.measureMode);
                         if (parsed.points) setPoints(parsed.points);
-                        if (typeof showToast === 'function') showToast("最新の頭骨計測データを同期しました", "info");
+                        if (isExplicitSync && typeof showToast === 'function') {
+                            showToast("最新の頭骨計測データを同期しました", "info");
+                        }
                     }
                 } catch (err) {
                     console.warn("Cloud sync hydration error:", err);
@@ -2125,6 +2129,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   <!-- /* [Bio-Edu Suite v38.2] Session-Persistent Workspace Standard */ -->
+  <script>window.BIO_EDU_CUSTOM_PERSISTENCE = true;</script>
   <script src="js/session_workspace.js"></script>
 <!-- Bio-Edu Suite Service Worker Registration (Guideline 15.5) -->
 <script id="bio-edu-sw-register">
