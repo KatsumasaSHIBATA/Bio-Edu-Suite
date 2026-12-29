@@ -1210,6 +1210,7 @@ input[type="submit"]:disabled:active {
  <span><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg> 選択</span>
  </button>
  <input type="hidden" id="enzymeSelect" value="NoCut">
+ <input type="hidden" id="app3HasRun" value="0">
  </div>
  
  <div class="bench-tip" style="margin-top: 10px;">
@@ -1692,9 +1693,28 @@ input[type="submit"]:disabled:active {
 
  let currentEnzyme = "NoCut";
 
- window.onload = () => { 
- updateEnzymeUI();
- loadPrimerData();
+ function syncApp3FromWorkspace() {
+     const hiddenEl = document.getElementById('enzymeSelect');
+     if (hiddenEl && hiddenEl.value && (hiddenEl.value === "NoCut" || enzymeDB[hiddenEl.value])) {
+         currentEnzyme = hiddenEl.value;
+     }
+     updateEnzymeUI();
+     const hasRunEl = document.getElementById('app3HasRun');
+     const fastaEl = document.getElementById('fastaInput');
+     if (hasRunEl && hasRunEl.value === "1" && fastaEl && fastaEl.value.trim()) {
+         runPipeline(true);
+     }
+ }
+
+ window.addEventListener('bio_edu_workspace_restored', syncApp3FromWorkspace);
+
+ window.onload = () => {
+     const hiddenEl = document.getElementById('enzymeSelect');
+     if (hiddenEl && hiddenEl.value && (hiddenEl.value === "NoCut" || enzymeDB[hiddenEl.value])) {
+         currentEnzyme = hiddenEl.value;
+     }
+     updateEnzymeUI();
+     loadPrimerData();
  };
 
  function loadPrimerData() {
@@ -1833,9 +1853,11 @@ input[type="submit"]:disabled:active {
  }
 
  function selectEnzyme(name) {
- currentEnzyme = name;
- updateEnzymeUI();
- document.getElementById('enzymeModal').style.display = 'none';
+     currentEnzyme = name;
+     updateEnzymeUI();
+     const hiddenEl = document.getElementById('enzymeSelect');
+     if (hiddenEl) hiddenEl.dispatchEvent(new Event('change', { bubbles: true }));
+     document.getElementById('enzymeModal').style.display = 'none';
  }
 
  // --- ゲノム・PCR処理ロジック ---
@@ -1991,7 +2013,7 @@ input[type="submit"]:disabled:active {
  return parts[0].length > 12 ? parts[0].substring(0, 10) + '..' : parts[0];
  }
 
- function runPipeline() {
+ function runPipeline(isSilentRestore = false) {
  let text = document.getElementById('fastaInput').value;
  let pF = document.getElementById('primerF').value;
  let pR = document.getElementById('primerR').value;
@@ -2065,15 +2087,33 @@ input[type="submit"]:disabled:active {
  let requiredHeight = Math.max(500, maxBandTop + 60);
  gelContainer.style.height = requiredHeight + 'px';
 
+ const hasRunEl = document.getElementById('app3HasRun');
+ if (hasRunEl) {
+     hasRunEl.value = "1";
+     if (!isSilentRestore) {
+         hasRunEl.dispatchEvent(new Event('change', { bubbles: true }));
+     }
+ }
+
+ if (isSilentRestore) {
+     document.querySelectorAll('#virtualGel .band').forEach(band => {
+         band.style.transition = 'none';
+         if (band.dataset.top) {
+             band.style.top = band.dataset.top + 'px';
+         }
+     });
+     return;
+ }
+
  let animDuration = (runTime / 30) * 1.5;
 
  setTimeout(() => {
- document.querySelectorAll('#virtualGel .band').forEach(band => {
- band.style.transition = `top ${animDuration}s ease-out, background-color 0.2s, transform 0.2s, box-shadow 0.2s, opacity 0.2s`;
- if (band.dataset.top) {
- band.style.top = band.dataset.top + 'px';
- }
- });
+     document.querySelectorAll('#virtualGel .band').forEach(band => {
+         band.style.transition = `top ${animDuration}s ease-out, background-color 0.2s, transform 0.2s, box-shadow 0.2s, opacity 0.2s`;
+         if (band.dataset.top) {
+             band.style.top = band.dataset.top + 'px';
+         }
+     });
  }, 50);
 
  showToast("解析が完了しました。電気泳動を開始します。", "success");
