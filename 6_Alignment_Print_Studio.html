@@ -1865,53 +1865,87 @@ input[type="submit"]:disabled:active {
         setTimeout(() => { toast.classList.remove("show"); }, 3000);
     }
 
-    // ウィンドウロード時に初期化
-    window.addEventListener('pageshow', () => {
+    /* ===================================================================
+       【v39.1】App 6 単一正本（bio_edu_autosave_app6）永続化＆非破壊ハイドレーション
+       =================================================================== */
+    let app6HydratedOnce = false;
+    let app6SaveTimer = null;
+
+    function saveApp6Session() {
+        if (window.isResetting || window.isHydrating) return;
+        try {
+            const el = document.getElementById('inputText');
+            if (el && el.value.trim() !== '') {
+                if (typeof safeSessionSetItem === 'function') {
+                    safeSessionSetItem('bio_edu_autosave_app6', el.value);
+                } else {
+                    sessionStorage.setItem('bio_edu_autosave_app6', el.value);
+                }
+            } else {
+                sessionStorage.removeItem('bio_edu_autosave_app6');
+            }
+        } catch (e) {
+            console.warn('一時保存に失敗しました:', e);
+        }
+    }
+
+    function restoreApp6Session(forceRestore = false, skipRender = false) {
+        if (!forceRestore && app6HydratedOnce) return false;
+        let restored = false;
+        window.isHydrating = true;
         try {
             const el = document.getElementById('inputText');
             const saved = sessionStorage.getItem('bio_edu_autosave_app6');
-            if (el && saved && el.value.trim() === '') {
+            if (el && saved && (forceRestore || el.value.trim() === '')) {
                 el.value = saved;
-                renderText();
+                restored = true;
             }
-        } catch(e) {}
+            app6HydratedOnce = true;
+        } catch (e) {
+            console.warn('一時保存の復元に失敗しました:', e);
+        } finally {
+            window.isHydrating = false;
+        }
+        if (!skipRender && restored && typeof renderText === 'function') {
+            renderText();
+        }
+        return restored;
+    }
+
+    window.saveApp6Session = saveApp6Session;
+    window.restoreApp6Session = restoreApp6Session;
+
+    // ウィンドウロード時に初期化
+    window.addEventListener('pageshow', (e) => {
+        if (e.persisted) {
+            app6HydratedOnce = false;
+            restoreApp6Session(false, false);
+        }
     });
     window.addEventListener('load', () => {
         initTooltips();
-        // v34.3.7: 一時保存があれば復元してから描画する（入力欄が空のときのみ）
-        try {
-            const el = document.getElementById('inputText');
-            const saved = sessionStorage.getItem('bio_edu_autosave_app6');
-            if (el && saved && el.value.trim() === '') {
-                el.value = saved;
-                showToast('前回の入力内容を復元しました', 'info');
-            }
-        } catch (e) {
-            console.warn('一時保存の復元に失敗しました:', e);
+        const restored = restoreApp6Session(false, true);
+        if (restored && typeof showToast === 'function') {
+            showToast('前回の入力内容を復元しました', 'info');
         }
         updateOrientation();
         renderText();
     });
 
-    /* ===================================================================
-       【v34.3.7】ページ遷移時のデータ一時保存（sessionStorage）
-       アプリ間を移動しても貼り付けたアライメント結果が消えないようにする。
-       sessionStorage はタブを閉じるまで有効で、既存の描画処理には干渉しない。
-       =================================================================== */
+    document.addEventListener('input', (e) => {
+        if (!e.target || e.target.id !== 'inputText') return;
+        if (window.isResetting || window.isHydrating) return;
+        if (app6SaveTimer) clearTimeout(app6SaveTimer);
+        app6SaveTimer = setTimeout(saveApp6Session, 250);
+    }, { passive: true });
     document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState !== 'hidden') return;
-        try {
-            const el = document.getElementById('inputText');
-            if (el && el.value.trim() !== '') {
-                safeSessionSetItem('bio_edu_autosave_app6', el.value);
-            } else {
-                sessionStorage.removeItem('bio_edu_autosave_app6');
-            }
-        } catch (e) {
-            // 容量超過などで保存できなくても、離脱そのものは妨げない
-            console.warn('一時保存に失敗しました:', e);
-        }
+        if (document.visibilityState === 'hidden') saveApp6Session();
     });
+    window.addEventListener('pagehide', saveApp6Session);
+
+    // [Bio-Edu Suite v39.1] Cloud / Preset Hydration (SSOT: bio_edu_autosave_app6)
+    window.addEventListener('bio_edu_cloud_synced', () => restoreApp6Session(true, false));
+    window.addEventListener('bio_edu_preset_loaded', () => restoreApp6Session(true, false));
 
     // --- アプリケーション コアロジック (改変禁止領域) ---
     function triggerPrint() {
@@ -2260,75 +2294,7 @@ function closeFeedbackForm() {
         document.getElementById('accountModal').style.display = 'none';
     }
 
-    /* ===================================================================
-       【第7項改定】ネイティブ化必須要件：オートセーブ＆ハイドレーション仕様
-       Page Visibility API による瞬間ドラフト保存とステート復元
-       =================================================================== */
-    (function() {
-        const DRAFT_KEY = 'bio_edu_draft_' + (window.location.pathname.split('/').pop() || 'index.html');
-
-        function serializeUIState() {
-            try {
-      const nowTimeBES = Date.now().toString();
-      localStorage.setItem('bio_edu_last_user_edit', nowTimeBES);
-      safeSessionSetItem('bio_edu_last_user_edit', nowTimeBES);
-
-                const inputs = document.querySelectorAll('input, textarea, select');
-                const draft = {};
-                inputs.forEach(el => {
-                    if (el.id && !el.closest('#confirmModal') && !el.closest('#accountModal')) {
-                        if (el.type === 'checkbox' || el.type === 'radio') {
-                            draft[el.id] = el.checked;
-                        } else if (el.type !== 'file' && el.type !== 'password') {
-                            draft[el.id] = el.value;
-                        }
-                    }
-                });
-                sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-                (()=>{})();
-            } catch (e) {
-                console.warn('UIステートのシリアライズに失敗しました:', e);
-            }
-        }
-
-        function hydrateUIState() {
-            try {
-                const draftStr = sessionStorage.getItem(DRAFT_KEY);
-                if (!draftStr) return;
-                const draft = JSON.parse(draftStr);
-                for (const id in draft) {
-                    const el = document.getElementById(id);
-                    if (el && !el.closest('#confirmModal') && !el.closest('#accountModal')) {
-                        if (el.type === 'checkbox' || el.type === 'radio') {
-                            el.checked = draft[id];
-                        } else if (el.type !== 'file' && el.type !== 'password') {
-                            el.value = draft[id];
-                        }
-                        el.dispatchEvent(new Event('input', { bubbles: true }));
-                        el.dispatchEvent(new Event('change', { bubbles: true }));
-                    }
-                }
-            } catch (e) {
-                console.warn('UIステートのハイドレーションに失敗しました:', e);
-            }
-        }
-
-        document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'hidden') {
-                serializeUIState();
-            }
-        });
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', hydrateUIState);
-        } else {
-            hydrateUIState();
-        }
-    // [Bio-Edu Suite v38.2] Universal Cloud Hydration (Scoped)
-    window.addEventListener('bio_edu_cloud_synced', () => { if (typeof hydrateUIState === 'function') hydrateUIState(); });
-    window.addEventListener('bio_edu_preset_loaded', () => { if (typeof hydrateUIState === 'function') hydrateUIState(); });
-
-    })();
+    // [Bio-Edu Suite] Legacy bio_edu_draft_* block retired (SSOT: bio_edu_autosave_app6)
 
 
     // 最終アクセスアプリの記憶（State Restoration）
@@ -2433,6 +2399,7 @@ function closeFeedbackForm() {
 
 
   <!-- /* [Bio-Edu Suite v38.2] Session-Persistent Workspace Standard */ -->
+  <script>window.BIO_EDU_CUSTOM_PERSISTENCE = true;</script>
   <script src="js/session_workspace.js"></script>
 
 <div class="footer" style="display: none;">
