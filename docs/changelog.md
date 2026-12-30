@@ -2,6 +2,9 @@
 
 ## **【改訂・サルベージ履歴】**
 
+* **2026-12-30 / App3 物理移動度モデル刷新 ＆ 授業案連携レビュー規律の追加:** `3_Virtual_PCR_RFLP.html` に Van Winkle et al. (2002) 実測ベース物理移動度モデル・3種DNAマーカー手動選択（100 bp 初期値）・固定長ゲル＆流出（Run-off）警告（SVG）・Uncut並置比較・リアルタイム再描画・表コピー／CSV／PNG出力を実装（commit: `ff92453`）。あわせて `docs/instruction.md`・`docs/workflow.md` に授業案（Gemini Notebook 等）添付時の文脈照合・汎用性検証・他アプリ責務分離・代替案／見送り案提示ゲートを明文化。
+  - [物理モデル＆UI準拠]: 旧一律縮小式を廃止し、2.0%ゲルでの小断片分離能向上と下端流出挙動を再現。警告表示は Gate 2 準拠のインラインSVGへ統一し、全18画面・Gate 5 ALL GREEN を維持。
+
 * **2026-12-30 / 全18画面・共通JS 永続化アーキテクチャ統一（1画面1正本キー完全適用）:** 専用永続化14画面（App 4〜14・React 2画面・index.html）へ `window.BIO_EDU_CUSTOM_PERSISTENCE = true` を全面適用し、汎用フォーム4画面（App 1〜3・lab_packs.html）を `js/workspace_sync.js` 単一正本へ統合してレガシー `bio_edu_draft_*` および多重イベント発火を根絶（commits: `c3c3bd9`, `11463d7`, `9045f7c`, `97f2d24`, `783867a`, `85ce2c7`, `5c25fe6`, `a0c998c`, `bcefa9b`, `a8109c2`）。
   - [主要修正完了]: `js/session_workspace.js` の App 4/7 レガシーガード、`auth_sync.js` の13画面統合パージ、App 3 ゲル/制限酵素復元、App 6 `pagehide` 補完、App 11 二重Mantel検定抑止、App 14 / React 2画面のハイドレーション・誤トースト修正を完了。
 
