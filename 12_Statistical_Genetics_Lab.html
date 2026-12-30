@@ -1281,7 +1281,11 @@ P3,  ,   , 95
                 </div>
                 
                 <!-- 📥 CSV保存 ボタン (データがない状態ではdisabled) -->
-                <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
+                <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px;">
+                    <button id="btn-copy-csv" class="btn btn-secondary" disabled onclick="copyANOVA_CSV()" data-tooltip="計算されたANOVA表をCSV形式でクリップボードにコピーします">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        CSVコピー
+                    </button>
                     <button id="btn-save-csv" class="btn btn-success" disabled onclick="downloadANOVA_CSV()" data-tooltip="計算されたANOVA表をCSV形式でダウンロードします">
                         <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
                         CSV保存
@@ -1351,7 +1355,8 @@ P3,  ,   , 95
                     <h4>
                         <span>4. ダイアレル分散分析表 (ANOVA) & Baker比率</span>
                         <div style="display: flex; gap: 8px;">
-                            <button id="btn-save-diallel-csv" class="btn btn-secondary" disabled onclick="downloadDiallelCSV()" style="font-size: 11px; padding: 4px 8px;">CSV保存</button>
+                            <button id="btn-copy-diallel-csv" class="btn btn-secondary" disabled onclick="copyDiallelCSV()" style="font-size: 11px; padding: 4px 8px;" data-tooltip="ダイアレルANOVA表をCSV形式でクリップボードにコピーします"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg> CSVコピー</button>
+                            <button id="btn-save-diallel-csv" class="btn btn-secondary" disabled onclick="downloadDiallelCSV()" style="font-size: 11px; padding: 4px 8px;" data-tooltip="ダイアレルANOVA表をCSV形式でダウンロードします"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg> CSV保存</button>
                         </div>
                     </h4>
                     <div class="table-container" style="max-height: 250px; overflow-y: auto; background: var(--card-bg); border-radius: 4px; border: 1px solid var(--border-color);">
@@ -2387,6 +2392,8 @@ P3,  ,   , 95
             // 解析完了後に保存ボタンの無効化を解除
             document.getElementById('btn-save-png').disabled = false;
             document.getElementById('btn-save-rn-png').disabled = false;
+            const btnCopyCsv = document.getElementById('btn-copy-csv');
+            if (btnCopyCsv) btnCopyCsv.disabled = false;
             document.getElementById('btn-save-csv').disabled = false;
 
             showToast("AMMIモデルによるGxE解析が完了しました。", "success");
@@ -2441,12 +2448,32 @@ P3,  ,   , 95
         img.src = url;
     }
 
-    // --- 出力機能: CSV保存 ---
-    function downloadANOVA_CSV() {
-        if (!state.hasRun || !state.results || !state.results.anova) {
-            showToast("解析を実行してから保存してください。", "warning");
-            return;
+    // --- 出力機能: CSV生成・コピー・保存 ---
+    function copyCsvTextWithFallback(csvText, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(csvText).then(() => {
+                showToast(successMsg, "success");
+            }).catch(() => {
+                const ta = document.createElement("textarea");
+                ta.value = csvText;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand("copy");
+                document.body.removeChild(ta);
+                showToast(successMsg, "success");
+            });
+        } else {
+            const ta = document.createElement("textarea");
+            ta.value = csvText;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            showToast(successMsg, "success");
         }
+    }
+
+    function buildANOVA_CSV() {
         let csvContent = "要因,自由度,平方和,平均平方,F値\n";
         const a = state.results.anova;
         const rows = [
@@ -2462,7 +2489,23 @@ P3,  ,   , 95
             const f = r.data.f !== undefined && r.data.f !== null ? r.data.f.toFixed(2) : "-";
             csvContent += `"${r.source}",${r.data.df},${r.data.ss.toFixed(4)},${ms},${f}\n`;
         });
-        
+        return csvContent;
+    }
+
+    function copyANOVA_CSV() {
+        if (!state.hasRun || !state.results || !state.results.anova) {
+            showToast("解析を実行してからコピーしてください。", "warning");
+            return;
+        }
+        copyCsvTextWithFallback(buildANOVA_CSV(), "ANOVA表のCSVをクリップボードにコピーしました。");
+    }
+
+    function downloadANOVA_CSV() {
+        if (!state.hasRun || !state.results || !state.results.anova) {
+            showToast("解析を実行してから保存してください。", "warning");
+            return;
+        }
+        const csvContent = buildANOVA_CSV();
         // 文字化け防止のためのBOM付加
         const blob = new Blob([new Uint8Array([0xEF, 0xBB, 0xBF]), csvContent], { type: "text/csv;charset=utf-8;" });
         const url = URL.createObjectURL(blob);
@@ -2673,6 +2716,8 @@ P3,  ,   , 95
             renderDiallelANOVA();
             renderDiallelHeterosis();
 
+            const btnCopyDiallel = document.getElementById('btn-copy-diallel-csv');
+            if (btnCopyDiallel) btnCopyDiallel.disabled = false;
             document.getElementById('btn-save-diallel-csv').disabled = false;
             document.getElementById('btn-save-diallel-png').disabled = false;
             showToast("ダイアレル解析が完了しました", "success");
@@ -2856,8 +2901,7 @@ P3,  ,   , 95
         });
     }
 
-    function downloadDiallelCSV() {
-        if (!diallelState.hasRun) return;
+    function buildDiallelCSV() {
         const csv = ["要因,自由度,平方和,平均平方"];
         const anova = diallelState.results.anova;
         const gcaData = anova.GCA || anova.gca;
@@ -2869,8 +2913,20 @@ P3,  ,   , 95
         csv.push(`"SCA (顕性効果)",${scaData.df},${scaData.ss.toFixed(4)},${scaData.ms ? scaData.ms.toFixed(4) : '-'}`);
         csv.push(`"Error (誤差)",${errData.df},${errData.ss.toFixed(4)},${errData.ms ? errData.ms.toFixed(4) : '-'}`);
         csv.push(`"Total (全体)",${totData.df},${totData.ss.toFixed(4)},-`);
-        
-        const blob = new Blob([new Uint8Array([0xEF, 0xBB, 0xBF]), csv.join('\n')], {type: 'text/csv;charset=utf-8;'});
+        return csv.join('\n');
+    }
+
+    function copyDiallelCSV() {
+        if (!diallelState.hasRun) {
+            showToast("ダイアレル解析を実行してからコピーしてください。", "warning");
+            return;
+        }
+        copyCsvTextWithFallback(buildDiallelCSV(), "ダイアレルANOVA表のCSVをクリップボードにコピーしました。");
+    }
+
+    function downloadDiallelCSV() {
+        if (!diallelState.hasRun) return;
+        const blob = new Blob([new Uint8Array([0xEF, 0xBB, 0xBF]), buildDiallelCSV()], {type: 'text/csv;charset=utf-8;'});
         const url = URL.createObjectURL(blob);
         const a_el = document.createElement('a');
         a_el.href = url;
@@ -3229,9 +3285,11 @@ function closeFeedbackForm() {
                 const btnPng = document.getElementById('btn-save-png');
                 const btnRnPng = document.getElementById('btn-save-rn-png');
                 const btnCsv = document.getElementById('btn-save-csv');
+                const btnCopyCsv = document.getElementById('btn-copy-csv');
                 if (btnPng) btnPng.disabled = false;
                 if (btnRnPng) btnRnPng.disabled = false;
                 if (btnCsv) btnCsv.disabled = false;
+                if (btnCopyCsv) btnCopyCsv.disabled = false;
 
                 if (typeof showToast === 'function') {
                     showToast('前回の統計遺伝学解析結果を復元しました', 'info');
