@@ -610,6 +610,7 @@
         }
         
         .scientific-name { font-style: normal; font-weight: 600; color: var(--text-main); }
+        .scientific-italic { font-style: italic; }
 
         .log-table th { 
             background-color: #eaeded; 
@@ -1656,6 +1657,7 @@ input[type="submit"]:disabled:active {
                 <select id="outgroupSelect" class="btn btn-sm" style="margin-left: 10px; width: auto;" onchange="changeOutgroup()" disabled data-tooltip="指定した種を外群(一番古い分岐)として根元に再配置します">
                     <option value="">外群指定(自動)</option>
                 </select>
+                <select id="labelModeSelect" class="btn btn-sm" style="margin-left: 6px; width: auto;" onchange="changeLabelMode()" disabled data-tooltip="系統樹・距離行列・ログの生物名表示形式を切り替えます"><option value="scientific">表示: 学名</option><option value="scientific_id">表示: 学名＋ID</option><option value="id_only">表示: IDのみ</option></select>
                 <button class="rationale-btn" onclick="toggleRationale(event, 'rat_rotate_tree')" style="margin-left: 2px;" data-tooltip="枝の回転（モビール性）についての解説">?</button>
             </span>
             <div id="rat_tree_result" class="rationale-text">
