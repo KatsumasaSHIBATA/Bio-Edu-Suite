@@ -2,6 +2,11 @@
 
 ## **【改訂・サルベージ履歴】**
 
+* **2026-12-31 / 公開前最終整備・全教材ファクトチェック完了（`5686c81`, `d91e721`, `ac45c37`）:** 外部校公開に向けたセキュリティ防壁・教材精度検証・教員向け導線整備を実施。
+  - [公開防壁＆導線]: `auth_sync.js` に `/master_tasks` の `ownerUid` 刻印（権限拒否時トースト案内含む）および `rooms`・`participants` の30日TTL（`expireAt`）を追加し、本番 Firestore ルール（`ownerUid` 保護入り）を公開。あわせて `lab_packs.html` を教員モードソフトゲート化し、`README.md` へ他校教員向け5分クイックスタートを追記。
+  - [全教材ファクトチェック]: ダーウィンフィンチ *ALX1*・`preset_db.js` 全114件・`cartridges/` 全8ファイルの一次データ整合を確認（ハルシネーション 0件）。アプリ⑭ PDB大図鑑チラシ48件を RCSB 実データ照合し誤記7件修正・2025年版用語統一・不要スクリプト除去を完了。
+  - [後日運用メモ（未了）]: Google Cloud Console（`bio-edu-suite` → Firestore → 有効期間 TTL）にて、プロジェクトのオーナー権限アカウントでログインした際に `rooms` および `participants` コレクショングループへ `expireAt`（オフセット `0`）のTTLポリシーを作成する（現在 403 権限不足のため保留・アプリ動作への支障なし）。
+
 * **v39.2 (2026-12-31):** Python/Cline分岐基準を「箇所数（3箇所ルール）」から「定型大量（5画面以上）・全画面監査＝Python 0円 ／ Plan直結実装＆1〜3ファイル構造改修＝Cline Act」の2軸基準へ刷新（3層SSOT同期）。
   - [2軸分岐SOP法制化]: `AGENTS.md`（/ `CLAUDE.md` / `.clinerules`）・`docs/guideline.md`・`docs/workflow.md`（v5.18）・`docs/instruction.md`（v39.2）・`docs/templates_ref.md`（v39.2）を完全同期し、Track B Plan承認直後の Prompt Cache 維持 Plan→Act 継続実装および1〜3ファイル以内の構造改修における Act 直接差分編集を明文化。
 
