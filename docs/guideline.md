@@ -1,11 +1,11 @@
-# **🎨 Bio-Edu Suite 統合UI/UX・開発ガイドライン (v39.1_2026-12-29: 3層SSOTスリムマスター版)**
+# **🎨 Bio-Edu Suite 統合UI/UX・開発ガイドライン (v39.2_2026-12-31: 3層SSOTスリムマスター版)**
 
 本ガイドラインは、Bio-Edu Suite 全18画面におけるUI一貫性、UX、データ連携、および日本学術会議『高等学校の生物教育における重要用語の選定について（2025年版）』準拠を担保する「仕様の単一正本（SSOT）」である。
 
 > **【3層SSOT・ドキュメント運用原則（ゾンビ規定の物理遮断）】**
 > * 実装用HTML/CSS/JSコピペ用スニペットは **`docs/templates_ref.md`** へ分離している（実装時のみ参照）。
 > * モデルルーティングおよびTrack A/B開発手順の正本は **`docs/workflow.md`** に一元化している。
-> * 過去の改訂履歴（v25.1〜v39.1）は **`docs/changelog.md`** へ分離保管している。
+> * 過去の改訂履歴（v25.1〜v39.2）は **`docs/changelog.md`** へ分離保管している。
 > * 仕様変更時は旧規定を残さず該当箇所を上書き統合し、`python3 scripts/master_compliance_audit.py`（Gate 5）で整合性を検証すること。
 
 ---
@@ -16,12 +16,11 @@
 * **勝手なリファクタリング禁止**: 指示なきコード近代化・CSS整理・独自装飾追加を一切禁ずる。
 * **共通エンジンへのMVC集約**: 高度な数学計算（PCA、フーリエ変換、ダイアレル分析等）は `lib/bio_math_engine.js` に集約し、各画面は純粋なビューワーとして設計する。
 * **教育的ハリボテ（計算偽装）の絶対禁止**: 60fps維持のために数理・確率モデルを固定値や簡易モック式で偽装することを厳禁とする。事前一括計算（プレキャッシュ）等で本物のモデルを回すこと。
-* **Pythonスクリプト駆動ハイブリッドSOP（3箇所ルール＆複数画面一括改修）**:
-  * 単一ファイルでも修正箇所が3箇所以上に及ぶ場合、または複数画面の一括改修時は、AIの直接多重編集を禁止し、冪等性を備えた `scripts/_patch_runner.py` による一括更新を唯一のSOPとする。
-  * **ルート①（手動コピペ実行・第一推奨・APIコスト0円）** と **ルート②（Cline無人代行：`gemini-4-hydrogen`）** の二段構えとする。
-  * 実行後は `git diff` 監査のうえ `python3 scripts/cleanup_audit.py --apply` で `scripts/_patch_runner.py` を即時自動消去し、`scripts/` 内は常駐2ファイル（`master_compliance_audit.py`・`cleanup_audit.py`）のみのクリーン状態を維持する。
-* **2トラック開発（Track A / Track B）**: 局所改修（Track A）とアプリ横断・状態保存改修（Track B：Web大枠設計 → Cline Planモード実コード横断調査 → 承認 → 実行）の使い分けは `docs/workflow.md` に従う。
-* **事前法制化・即時法制化・三位一体監査**: 大規模改修前は本ガイドライン改訂を先行コミットし、完了時は `docs/guideline.md`・`docs/workflow.md`・`docs/instruction.md`（および `AGENTS.md` ミラー群）の整合性を点検する。また、コード受領前にTrack AのAct実装指示書を先行発行してはならない（Track B の読み取り専用 Plan 調査指示書は例外）。
+* **用途・コンテキスト2軸分岐SOP（Pythonハイブリッド vs Cline Act直接編集）**:
+  * **Pythonスクリプト駆動ハイブリッドSOP（手動コピペ実行0円・第一推奨）**: 「(a) 全18画面の横断スキャン・静的監査」および「(b) 5画面以上への同型・定型一括パッチ（共通タグ・属性・用語・スクリプト挿入など機械規則で一発適用できる作業）」に適用する。冪等性を備えた `scripts/_patch_runner.py` を用い、**ルート①（手動コピペ実行・第一推奨・APIコスト0円）** と **ルート②（Cline無人代行：`gemini-4-hydrogen`）** の二段構えとする。実行後は `git diff` 監査のうえ `python3 scripts/cleanup_audit.py --apply` で `scripts/_patch_runner.py` を即時自動消去し、`scripts/` 内は常駐2ファイル（`master_compliance_audit.py`・`cleanup_audit.py`）のみのクリーン状態を維持する。
+  * **Cline Act 直接差分編集（パターン1 または Plan→Act 継続切替）**: 「(a) Track B（Planモード横断調査）完了・承認直後の実装（Prompt Cache維持のまま同一チャットを Act へ切替えて実行。複数ファイル・3箇所以上の構造改修でも可）」および「(b) 1〜3ファイル以内のロジック・構造改修（関数分離・状態管理・イベント連動など。ファイル内3箇所以上でも定型置換でない構造改修）」は、Cline Act による直接差分編集を推奨・適用する。
+* **2トラック開発（Track A / Track B）**: 1〜3ファイル以内の局所・構造改修（Track A）とアプリ横断・状態保存改修（Track B：Web大枠設計 → Cline Planモード実コード横断調査 → 承認 → Plan→Act継続またはPython一括実行）の使い分けは `docs/workflow.md` に従う。
+* **事前法制化・即時法制化・三位一体監査**: 大規模改修前は本ガイドライン改訂を先行コミットし、完了時は `docs/guideline.md`・`docs/workflow.md`・`docs/instruction.md`（および `AGENTS.md` ミラー群）の整合性を点検する。また、コード受領前にTrack AのAct実装指示書（パターン1）を先行発行してはならない（Track B の読み取り専用 Plan 調査指示書は例外）。
 
 ---
 

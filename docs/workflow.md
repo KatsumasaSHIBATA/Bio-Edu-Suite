@@ -1,4 +1,4 @@
-# **🧬 Bio-Edu Suite AI開発マスター・ワークフロー v5.17 (3層SSOT統合版：Instruction v39.1・Track A/B 2トラック運用・Planモード連携)**
+# **🧬 Bio-Edu Suite AI開発マスター・ワークフロー v5.18 (3層SSOT統合版：Instruction v39.2・Track A/B 2トラック運用・Planモード連携)**
 
 本ワークフローは、「Web版Gemini（司令塔・統括アーキテクト）」と「VS Code上の Cline（現場職人：Plan / Actモード）」を連携させるための**モデルルーティング・開発手順の単一正本（SSOT）**である。
 
@@ -22,8 +22,8 @@
 
 | トラック | 対象タスク | 標準フロー |
 | :--- | :--- | :--- |
-| **Track A（局所改修）** | 単一画面1〜2箇所のUI/ロジック修正、定型ドキュメント更新 | Web `Neon` → Cline `Act`（または手動Python 0円） |
-| **Track B（横断・複合改修）** | アプリ間データ保持・遷移バグ、共通JS（`workspace_sync.js` / `auth_sync.js`）改修、全18画面横断の依存バグ | **① Web `Neon`（大枠方針・死守制約・Plan調査指示書出力）→ ② Cline `Plan`（実コード横断調査＆修正計画作成）→ ③ ユーザー/Web承認 → ④ Cline `Act` または Pythonスクリプト一括実行** |
+| **Track A（局所・構造改修）** | 1〜3ファイル以内のロジック・構造改修（関数分離・状態管理・イベント連動など。ファイル内3箇所以上でも定型置換でない構造改修を含む）、定型ドキュメント更新 | Web `Neon` → コード受領後 Cline `Act` 直接編集（パターン1） |
+| **Track B（横断・複合改修）** | アプリ間データ保持・遷移バグ、共通JS（`workspace_sync.js` / `auth_sync.js`）改修、全18画面横断の依存バグ・5画面以上への同型一括パッチ | **① Web `Neon`（大枠方針・死守制約・Plan調査指示書出力）→ ② Cline `Plan`（実コード横断調査＆修正計画作成）→ ③ ユーザー/Web承認 → ④ 同一チャット Plan→Act 継続切替（複数ファイル・3箇所以上の構造改修可）または 手動Python 0円（全18画面監査・5画面以上定型一括）** |
 
 ### **3. 🛠️ 現場職人（VS Code Cline）モデルルーティング**
 * **Plan / Act モード分離設定（`Use different models for Plan and Act modes`）**:
@@ -63,7 +63,7 @@
 9. **プロンプトXML化**: Cline指示書は `<task>`, `<instruction>` 等の高密度XMLで構造化する。
 10. **巨大データの切り詰め**: 長大なFASTA・Base64・JSONは先頭5行・末尾5行＋長さハッシュへ切り詰める。
 11. **AST関数スコープ抽出**: 複雑改修は対象関数単位で切り出し副作用を遮断する。
-12. **Python一括処理＆自動監査ゲート**: 3箇所以上・複数画面改修は手動Python（0円）を第一推奨とし、`cleanup_audit.py --apply` と `master_compliance_audit.py`（HTML/JS/聖域＋Gate 5 憲法整合性）で毎回自動監査する。
+12. **2軸分岐＆自動監査ゲート**: 「全18画面の横断スキャン・静的監査」および「5画面以上への同型・定型一括パッチ」は手動Python（0円）を第一推奨とし、Plan承認直後の実装（複数ファイル・3箇所以上の構造改修可）や1〜3ファイル内のロジック・構造改修はCline `Act` 直接編集とする。Python実行後は `cleanup_audit.py --apply` と `master_compliance_audit.py`（HTML/JS/聖域＋Gate 5 憲法整合性）で毎回自動監査する。
 
 ### **4. 受け入れテスト規格（Acceptance Testing SOP）**
 1. **ローカル要塞＆往復遷移テスト**: オフライン状態で編集・削除→別画面へ遷移→元の画面へ戻り、通信ゼロで最新状態が100%復元されゾンビ復活や初期値巻き戻しがないことを確認する。
@@ -80,9 +80,9 @@
 * **Phase B（Track B専用：Cline Planモード横断調査＆計画承認）**:
   1. Web司令塔が「大枠方針＋調査観点＋死守すべき憲法」を記載した **パターン5（Plan調査指示書）** を出力する。
   2. Clineを **Planモード**（`gemini-4-hydrogen / Medium`）にして投入し、`search_files` による全18画面・共通JSの実態調査と修正計画書を出力させる。
-  3. ユーザーが計画書を確認（必要に応じWeb司令塔へ丸ごと貼って憲法違反・抜け漏れをセカンドオピニオン監査）し、承認後に Phase C または Phase C-Batch へ移行する。
-* **Phase C（Track A / 局所実装：1ファイル・1〜2箇所）**: Cline **Actモード**（`gemini-4-hydrogen / None`）で差分適用→デモデータ検証→3分岐アクション（Case A: 監査＆Commit/Push→Pushログ貼付で自動総括確認＆Clear / Case B: 生ログ丸ごと貼付＆継続→1回失敗で `gemini-4-carbon / Low` 昇格→未解決ならClearし `claude-sonnet-5-6` / Case C: 即Stop＆`git restore .`＆Clear）。
-* **Phase C-Batch（複数画面一括改修 または 3箇所以上）**:
+  3. ユーザーが計画書を確認（必要に応じWeb司令塔へ丸ごと貼って憲法違反・抜け漏れをセカンドオピニオン監査）し、承認後に Phase C（同一チャット Plan→Act 継続切替含む）または Phase C-Batch へ移行する。
+* **Phase C（Cline Act 直接差分編集：Track B Plan承認直後 ／ Track A 1〜3ファイル構造改修）**: Cline **Actモード**（`gemini-4-hydrogen / None`。Track B時は Prompt Cache を維持したまま同一チャットで Plan→Act へ継続切替し、複数ファイル・3箇所以上の構造改修も実行可）で差分適用→デモデータ検証→3分岐アクション（Case A: 監査＆Commit/Push→Pushログ貼付で自動総括確認＆Clear / Case B: 生ログ丸ごと貼付＆継続→1回失敗で `gemini-4-carbon / Low` 昇格→未解決ならClearし `claude-sonnet-5-6` / Case C: 即Stop＆`git restore .`＆Clear）。
+* **Phase C-Batch（PythonハイブリッドSOP：全18画面横断スキャン・静的監査 ／ 5画面以上の同型・定型一括パッチ）**:
   * **ルート①（手動コピペ・第一推奨・0円）**: `scripts/_patch_runner.py` 保存 → `python3 scripts/_patch_runner.py` → `git diff` → `python3 scripts/cleanup_audit.py --apply && python3 scripts/master_compliance_audit.py`。
   * **ルート②（Cline無人代行）**: Actモード `gemini-4-hydrogen / None` で作成・実行・消去・監査まで実施。
 * **Phase D（ログ解析リカバリー）**: Case B時はWebチャット継続で生ログ丸ごと貼付→司令塔が最小差分リカバリー指示を発行。

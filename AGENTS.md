@@ -1,4 +1,4 @@
-# Bio-Edu Suite - Universal AI Agent Rules (v39.1 Slim Core)
+# Bio-Edu Suite - Universal AI Agent Rules (v39.2 Slim Core)
 
 本ファイル（`AGENTS.md` 正本 / `CLAUDE.md`・`.clinerules` 完全ミラー）は、本リポジトリで稼働する全AIエージェントが絶対遵守すべき軽量コア憲法である。
 詳細なUI/UX・データ仕様は `docs/guideline.md`、HTML/CSS/JS雛形は `docs/templates_ref.md`、モデル・開発手順は `docs/workflow.md` を単一正本（SSOT）として参照すること。
@@ -11,10 +11,10 @@
 - **コア資産・聖域保護**: 全18画面HTML、`lib/`、`js/`、`docs/`、および恒久アセット（`arm.jpg`, `skull.jpg`, `print_materials`, `cartridges`, `images`, `preset_db.js`）を削除・改変しない。
 
 ## 2. 2トラック作業規範・トークン防壁・Python SOP
-- **Track A（単一ファイル1〜2箇所の局所修正）**: Actモードで最小差分を直接適用する。
-- **Track B（アプリ横断・複数ファイル依存の調査と設計）**: まず **Planモード（読み取り専用）** で `search_files`（正規表現検索）により全18画面・共通JSの該当箇所を一覧抽出し、必要な関数・行範囲だけをピンポイントで読んで影響範囲と修正計画を提示する。承認後に実装へ移る。
+- **Track A（1〜3ファイル以内の局所・構造改修）**: コード受領後に Act モードで最小差分を直接適用する（ファイル内3箇所以上でも定型置換でない関数分離・状態管理・イベント連動等の構造改修は Act 直接編集）。
+- **Track B（アプリ横断・複数ファイル依存の調査と設計）**: まず **Planモード（読み取り専用）** で `search_files`（正規表現検索）により全18画面・共通JSの該当箇所を一覧抽出し、必要な関数・行範囲だけをピンポイントで読んで影響範囲と修正計画を提示する。承認直後は Prompt Cache を維持したまま同一チャットを **Actモード** へ切替えて実装してよい（複数ファイル・3箇所以上の構造改修も可）。
 - **全行読込の禁止**: 100行超のファイル全体 `read_file` を禁止する。行範囲（Offset/Limit）、`search_files`、AST骨格、`git diff` のみで参照する。
-- **3箇所ルールのPython強制昇格**: 単一ファイルでも3箇所以上の修正、または複数アプリ一括改修時は直接多重編集を禁止し、冪等性のある `scripts/_patch_runner.py` で一括適用する。
+- **PythonハイブリッドSOP（2軸分岐）**: 「全18画面の横断スキャン・静的監査」および「5画面以上への同型・定型一括パッチ（共通タグ・属性・用語・スクリプト挿入等の機械適用）」は、手動コピペ実行（0円・第一推奨）または Act 代行で冪等性のある `scripts/_patch_runner.py` により一括適用する。
 - **自律クリーンアップ＆監査義務**: Python実行・`git diff` 確認直後に `python3 scripts/cleanup_audit.py --apply` で `scripts/_patch_runner.py` を即時自動消去し（`scripts/` は常駐2ファイル制）、`python3 scripts/master_compliance_audit.py` で全ゲートPASSを確認する。
 - **チャットリセット規律**: 1タスク完了または白紙撤回（`git restore .`）ごと、および別プロバイダー切替時は必ずチャット履歴をClearする。
 

@@ -2,6 +2,11 @@
 
 ## **【改訂・サルベージ履歴】**
 
+* **v39.2 (2026-12-31):** Python/Cline分岐基準を「箇所数（3箇所ルール）」から「定型大量（5画面以上）・全画面監査＝Python 0円 ／ Plan直結実装＆1〜3ファイル構造改修＝Cline Act」の2軸基準へ刷新（3層SSOT同期）。
+  - [2軸分岐SOP法制化]: `AGENTS.md`（/ `CLAUDE.md` / `.clinerules`）・`docs/guideline.md`・`docs/workflow.md`（v5.18）・`docs/instruction.md`（v39.2）・`docs/templates_ref.md`（v39.2）を完全同期し、Track B Plan承認直後の Prompt Cache 維持 Plan→Act 継続実装および1〜3ファイル以内の構造改修における Act 直接差分編集を明文化。
+
+* **v39.1是正 (2026-12-31 / a7b7acd〜6acdc11):** 全18画面横断スクリーニング・恒久ゲート6項目強化（`master_compliance_audit.py`）・App 7/8/9/10/11/12・Extra画面の永続化/二重発火/UI細則一括是正。
+
 * **2026-12-30 / App3 物理移動度モデル刷新 ＆ 授業案連携レビュー規律の追加:** `3_Virtual_PCR_RFLP.html` に Van Winkle et al. (2002) 実測ベース物理移動度モデル・3種DNAマーカー手動選択（100 bp 初期値）・固定長ゲル＆流出（Run-off）警告（SVG）・Uncut並置比較・リアルタイム再描画・表コピー／CSV／PNG出力を実装（commit: `ff92453`）。あわせて `docs/instruction.md`・`docs/workflow.md` に授業案（Gemini Notebook 等）添付時の文脈照合・汎用性検証・他アプリ責務分離・代替案／見送り案提示ゲートを明文化。
   - [物理モデル＆UI準拠]: 旧一律縮小式を廃止し、2.0%ゲルでの小断片分離能向上と下端流出挙動を再現。警告表示は Gate 2 準拠のインラインSVGへ統一し、全18画面・Gate 5 ALL GREEN を維持。
 

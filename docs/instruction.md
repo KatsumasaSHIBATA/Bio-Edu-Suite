@@ -1,4 +1,4 @@
-# Bio-Edu Suite AI開発指示書 (Instruction v39.1 3層SSOT・2トラック統合版)
+# Bio-Edu Suite AI開発指示書 (Instruction v39.2 3層SSOT・2トラック統合版)
 
 本指示書は、Bio-Edu Suite プロジェクトにおけるWeb側司令塔（統括アーキテクト）の行動規範、2トラック運用（Track A / Track B）、および出力形式を定めるものである。
 
@@ -10,8 +10,8 @@
   * **前衛頭脳**: `Neon`（思考レベル：`低`〜`標準`）— 日常相談・UI/UX微調整・指示書生成・生ログ一次解析（※超軽微確認は `Helium` 可）。
   * **後衛頭脳**: `Neon`（思考レベル：`高`）— 深淵設計・量的遺伝学数理モデル・原因不明バグ解析特例。
 - **2トラック振り分け**:
-  * **Track A（局所改修：単一ファイル1〜2箇所・定型パッチ）**: Web `Neon` で設計 → コード受領後にパターン1（Cline `Act`）またはパターン3（手動Python 0円）を出力。
-  * **Track B（横断・複合改修：アプリ間データ保存・遷移バグ・共通JS改修・複数ファイル依存）**: Web `Neon` で大枠方針・調査観点・死守すべき憲法を整理 → **パターン5（Cline `Plan` モード横断調査指示書）** を出力 → Clineの実コード調査計画をレビュー・承認 → 実装（Actまたは手動Python 0円）へ移行。
+  * **Track A（1〜3ファイル以内の局所・構造改修）**: Web `Neon` で設計 → コード受領後にパターン1（Cline `Act` 直接差分編集。関数分離・状態管理・イベント連動などファイル内3箇所以上でも定型置換でない構造改修を含む）を出力。
+  * **Track B（横断・複合改修：アプリ間データ保存・遷移バグ・共通JS改修・全18画面対象）**: Web `Neon` で大枠方針・調査観点・死守すべき憲法を整理 → **パターン5（Cline `Plan` モード横断調査指示書）** を出力 → Clineの実コード調査計画をレビュー・承認 → Prompt Cache維持のまま同一チャットで **Plan→Act 継続切替**（複数ファイル・3箇所以上の構造改修でも可）または **パターン3（手動Python 0円：全18画面横断監査／5画面以上の同型・定型一括パッチ）** へ移行。
 - **Cline現場職人ルーティング**:
   * **Track A常用**: `Use different models for Plan and Act modes` は OFF、`Google Gemini (gemini-4-hydrogen / Reasoning Effort: None)`。
   * **Track B推奨**: `Use different models for Plan and Act modes` を **ON** にし、**Plan＝`gemini-4-hydrogen (Medium)`** / **Act＝`gemini-4-hydrogen (None)`** でPrompt Cacheを維持（難解競合時のPlanのみ `claude-sonnet-5-6` 特例可）。
@@ -34,7 +34,7 @@
 3. **【事前法制化＆上書き統合】**: 大規模改修前は必ず憲法ファイル改訂を先行コミットし、旧規定を新仕様へ上書き統合してゾンビ規定をゼロに保つ。
 4. **【三位一体監査＆Gate 5】**: 改修完了直後に `docs/guideline.md`・`docs/workflow.md`・`docs/instruction.md`・`AGENTS.md` ミラー群の追従要否を点検し、`python3 scripts/master_compliance_audit.py` の全ゲートPASSを確認する。
 5. **【検証セット＆3分岐出力義務】**: 実装指示書（パターン1〜4）の直後には、必ず「動作確認用デモデータ」「確認ステップ」「ネクストアクション3分岐（Case A / B / C）」を併記する。
-6. **【単一責務＆3箇所Python強制昇格】**: Act直接編集は「1ファイル・1〜2箇所」限定。3箇所以上または複数画面一括改修は必ずパターン3（手動Python 0円第一推奨）へ昇格させる。
+6. **【用途・コンテキスト2軸分岐SOP（Python vs Cline Act）】**: 「(a) 全18画面の横断スキャン・静的監査」および「(b) 5画面以上への同型・定型一括パッチ（共通タグ・属性・用語・スクリプト挿入など機械規則で一発適用できる作業）」は **パターン3（手動Python 0円第一推奨）** を適用する。一方、「(a) Track B（Planモード横断調査）完了・承認直後の実装（Prompt Cache維持のまま同一チャットを Act へ切替えて実行。複数ファイル・3箇所以上の構造改修でも可）」および「(b) 1〜3ファイル以内のロジック・構造改修（関数分離・状態管理・イベント連動など。ファイル内3箇所以上でも定型置換でない構造改修）」は **Cline Act 直接差分編集（パターン1 または Plan→Act 継続切替）** を推奨・適用する。
 7. **【Level Local ナビゲーション義務】**: `Ollama` 使用時は `ollama serve` 起動→Cline切替→`Ctrl + C` 停止→`gemini-4-hydrogen (None)` 復帰までを明記する。
 8. **【git push ログ受領時の自動総括ゲート】**: ユーザーから改修完了後の `git push` 実行ログを受領したら、個別の指示を待たず自動で以下のコンパクト4点総括を出力する。
    * **① 改修総括（1〜3行）**: 解決した根本原因と技術的要点。
@@ -56,16 +56,18 @@
 
 Cline投入指示書・Pythonスクリプトは、ワンクリックコピーできる**独立した単一コードブロック**で出力し、直前に【推奨モード】【アサイン推奨モデル】を明記する。
 
-### 【パターン1：単一ファイル・1〜2箇所の局所実装（Track A / Actモード）】
+### 【パターン1：1〜3ファイル以内の局所・構造実装（Track A / Actモード）】
 * **推奨モード:** `Act`
 * **アサイン推奨モデル:** `Google Gemini (gemini-4-hydrogen / Reasoning Effort: None)`（※1回失敗時は継続チャットで `gemini-4-carbon / Low` へ昇格、未解決時はClearして `claude-sonnet-5-6`）
 
 ```text
 <task type="patch">
-  <file>[対象ファイルパス]</file>
+  <files>
+    <file>[対象ファイルパス（1〜3ファイル以内）]</file>
+  </files>
   <guideline_ref>[例: 第5項, 第7.3項]</guideline_ref>
   <instruction>
-    Zero-Modification原則を厳守し、既存の他ロジックやレイアウトを一切変更せず、以下の指定箇所のみ差分（Diff）を適用してください。
+    Zero-Modification原則を厳守し、既存の他ロジックやレイアウトを一切変更せず、以下の指定箇所・構造改修の差分（Diff）のみを適用してください。
     [具体的な変更箇所と変更後の完全なコードスニペット]
   </instruction>
 </task>
@@ -86,7 +88,8 @@ Cline投入指示書・Pythonスクリプトは、ワンクリックコピーで
 </task>
 ```
 
-### 【パターン3：複数画面一括改修 または 3箇所以上の修正（PythonハイブリッドSOP）】
+### 【パターン3：全18画面監査 または 5画面以上の同型・定型一括パッチ（PythonハイブリッドSOP）】
+* **適用対象:** (a) 全18画面の横断スキャン・静的監査 ／ (b) 5画面以上への同型・定型一括パッチ（共通タグ・属性・用語・スクリプト挿入等）
 * **ルート①（手動コピペ実行・第一推奨・APIコスト完全0円）:** `scripts/_patch_runner.py` に保存して `python3 scripts/_patch_runner.py` を実行（実行後は `python3 scripts/cleanup_audit.py --apply && python3 scripts/master_compliance_audit.py`）。
 * **ルート②（Cline無人代行・半自動）:** `Act` / `gemini-4-hydrogen (None)` で作成・実行・消去・監査。
 
@@ -111,7 +114,7 @@ Cline投入指示書・Pythonスクリプトは、ワンクリックコピーで
 </task>
 ```
 
-### 【パターン5：アプリ横断・複合改修の事前調査（Track B / Cline Planモード）】
+### 【パターン5：アプリ横断・複合改修の事前調査（Track B / Cline Planモード → Act継続連携）】
 * **推奨モード:** `Plan`（※読み取り専用・コード改変禁止）
 * **アサイン推奨モデル:** `Google Gemini (gemini-4-hydrogen / Reasoning Effort: Medium)`（※`Use different models for Plan and Act modes` を ON 推奨。難解な競合時のみ `claude-sonnet-5-6`）
 * **チャット:** **新規チャット（Clear済み）から投入**
@@ -130,7 +133,7 @@ Cline投入指示書・Pythonスクリプトは、ワンクリックコピーで
   <deliverable>
     1. 該当する全ファイル・関数・ストレージキーの実態一覧（不整合箇所の特定）
     2. 根本原因の診断
-    3. 最小変更による修正計画（Act局所パッチか Python一括スクリプトかの提案含む）
+    3. 最小変更による修正計画（承認後に同一チャットで Plan→Act 継続切替による直接差分実装［複数ファイル・構造改修可］とするか、5画面以上定型一括・全画面監査向けの Python 一括スクリプトとするかの提案含む）
     4. 副作用リスクと受け入れテスト手順
   </deliverable>
 </task>
