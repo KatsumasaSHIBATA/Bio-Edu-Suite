@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bio-Informatics 実習スライド</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
+        body { font-family: 'Noto Sans JP', sans-serif; background-color: #0f172a; margin: 0; overflow: hidden; }
+        .slide-enter { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        /* グラフ用アニメーション */
+        .bar-grow { animation: growUp 1.5s ease-out forwards; transform-origin: bottom; }
+        @keyframes growUp { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+        /* Todayバッジのパルス */
+        .pulse-soft { animation: pulseSoft 2s infinite; }
+        @keyframes pulseSoft { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7); } 70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(244, 63, 94, 0); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); } }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useCallback } = React;
+
+        const slides = [
+            // Slide 1: タイトル
+            () => (
+                <div className="flex flex-col items-center justify-center h-full text-center relative slide-enter">
+                    <div className="absolute top-0 right-0 w-96 h-96 bg-blue-600 rounded-full mix-blend-screen filter blur-[100px] opacity-20 -translate-y-1/2 translate-x-1/3"></div>
+                    <div className="absolute bottom-0 left-0 w-80 h-80 bg-emerald-500 rounded-full mix-blend-screen filter blur-[100px] opacity-20 translate-y-1/2 -translate-x-1/4"></div>
+                    
+                    <div className="flex items-center gap-3 mb-6">
+                        <i data-lucide="dna" className="w-10 h-10 text-cyan-400"></i>
+                        <span className="text-cyan-300 font-bold tracking-widest text-lg border border-cyan-400/30 px-3 py-1 rounded-full bg-cyan-900/40">BIO-INFORMATICS DRY LAB</span>
+                    </div>
+                    <h1 className="text-5xl md:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-blue-100 to-cyan-300 mb-6 tracking-tight leading-tight">
+                        データベースとAIで読み解く<br/>生命のミクロとマクロ
+                    </h1>
+                    <p className="text-xl text-blue-200/80 font-medium tracking-widest mt-4">
+                        特別回 鎌状赤血球症のHb構造解析と、哺乳類の分子系統樹の作成
+                    </p>
+                </div>
+            ),
+            
+            // Slide 2: 目的
+            () => (
+                <div className="flex flex-col justify-center h-full px-16 slide-enter">
+                    <h2 className="text-4xl font-black text-white mb-10 flex items-center gap-4 border-b-2 border-slate-700 pb-4">
+                        <i data-lucide="target" className="w-10 h-10 text-rose-500"></i> 本日の目的 (Purpose)
+                    </h2>
+                    <div className="bg-slate-800/50 border border-slate-700 p-10 rounded-3xl shadow-2xl backdrop-blur-sm">
+                        <p className="text-3xl text-slate-200 leading-relaxed font-bold tracking-wide">
+                            私たちの体を形作るDNA配列の変異は、<br/>
+                            ある時は致死的な<span className="text-rose-400">「病気」</span>を引き起こし、<br/>
+                            またある時は多様な種を生み出す<span className="text-emerald-400">「進化の原動力」</span>となる。
+                        </p>
+                        <div className="h-px w-full bg-gradient-to-r from-transparent via-slate-500 to-transparent my-8"></div>
+                        <p className="text-2xl text-cyan-100 leading-relaxed font-medium">
+                            世界最大のデータベース（NCBI）と解析アプリ（Bio-Edu Suite）を駆使し、<br/>
+                            DNAの変異が引き起こすタンパク質の構造異常（ミクロ）と<br/>
+                            種の進化（マクロ）の両方を、<span className="text-yellow-400 font-black border-b-4 border-yellow-400">本物の生データ</span>から論理的に証明する。
+                        </p>
+                    </div>
+                </div>
+            ),
+
+            // Slide 3: 3大データベース
+            () => (
+                <div className="flex flex-col justify-center h-full px-16 slide-enter">
+                    <h2 className="text-4xl font-black text-white mb-10 flex items-center gap-4 border-b-2 border-slate-700 pb-4">
+                        <i data-lucide="database" className="w-10 h-10 text-blue-500"></i> 生命科学を支える3大データベース
+                    </h2>
+                    <div className="flex justify-between items-end mb-8">
+                        <p className="text-xl text-slate-200 font-bold leading-relaxed">
+                            本日の実習では、プロの研究者が日々利用している<span className="text-yellow-400 border-b-2 border-yellow-400 pb-1">世界最高峰のデータベース</span>に直接アクセスし、<br/>
+                            そこから本物のデータを抽出して解析を行います。
+                        </p>
+                    </div>
+                    <div className="grid grid-cols-3 gap-6 h-[400px]">
+                        <div className="bg-gradient-to-br from-slate-800 to-slate-900 border border-blue-500/30 p-6 rounded-2xl shadow-lg relative overflow-hidden group transition-colors">
+                            <div className="absolute top-0 right-0 w-16 h-16 bg-blue-500 blur-2xl opacity-10 group-hover:opacity-30 transition-opacity"></div>
+                            <h3 className="text-3xl font-black text-blue-400 mb-3 flex items-center gap-3">
+                                1. NCBI
+                            </h3>
+                            <p className="text-slate-300 text-lg leading-relaxed font-medium">
+                                <span className="text-blue-300 font-bold">米国国立生物工学情報センター。</span><br/>
+                                世界中のDNA/RNA配列データや学術論文が登録されている、生命科学における「知の巨大なハブ」。
+                            </p>
+                        </div>
+                        <div className="bg-gradient-to-br from-slate-800 to-slate-900 border border-emerald-500/30 p-6 rounded-2xl shadow-lg relative overflow-hidden group transition-colors">
+                            <div className="absolute top-0 right-0 w-16 h-16 bg-emerald-500 blur-2xl opacity-10 group-hover:opacity-30 transition-opacity"></div>
+                            <h3 className="text-3xl font-black text-emerald-400 mb-3 flex items-center gap-3">
+                                2. PDB
+                            </h3>
+                            <p className="text-slate-300 text-lg leading-relaxed font-medium">
+                                <span className="text-emerald-300 font-bold">Protein Data Bank。</span><br/>
+                                世界初の生命科学データベース。研究者の実験によって解明された、生体高分子の3D構造データが蓄積されている。
+                            </p>
+                        </div>
+                        <div className="bg-gradient-to-br from-slate-800 to-slate-900 border border-fuchsia-500/30 p-6 rounded-2xl shadow-lg relative overflow-hidden group transition-colors">
+                            <div className="absolute top-0 right-0 w-16 h-16 bg-fuchsia-500 blur-2xl opacity-10 group-hover:opacity-30 transition-opacity"></div>
+                            <h3 className="text-3xl font-black text-fuchsia-400 mb-3 flex items-center gap-3">
+                                3. AlphaFold DB
+                            </h3>
+                            <p className="text-slate-300 text-lg leading-relaxed font-medium">
+                                <span className="text-fuchsia-300 font-bold">AIによるタンパク質構造予測DB。</span><br/>
+                                アミノ酸配列からAIが予測した3D構造。地球上の既知のほぼ全てのタンパク質構造が一気に公開された。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            ),
+
+            // Slide 4: NCBI 詳細
+            () => (
+                <div className="flex flex-col justify-center h-full px-16 slide-enter relative">
+                    <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-600/20 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3"></div>
+                    <h2 className="text-4xl font-black text-white mb-8 flex items-center gap-4 border-b-2 border-blue-500/50 pb-4">
+                        <i data-lucide="database" className="w-10 h-10 text-blue-400"></i> 1. NCBI (National Center for Biotechnology Information)
+                    </h2>
+                    
+                    <div className="grid grid-cols-2 gap-10 items-center">
+                        <div>
+                            <h3 className="text-3xl font-black text-blue-300 mb-4">世界最大の生命情報プラットフォーム</h3>
+                            <ul className="text-slate-200 space-y-4 text-lg bg-slate-800/50 p-6 rounded-2xl border border-slate-700 backdrop-blur-sm">
+                                <li><span className="text-blue-400 font-bold bg-blue-900/40 px-2 py-1 rounded mr-2">所属機関</span><span className="font-bold text-white text-xl">アメリカ合衆国</span> (NIH/国立衛生研究所)</li>
+                                <li><span className="text-blue-400 font-bold bg-blue-900/40 px-2 py-1 rounded mr-2">設立</span>1988年</li>
+                                <li><span className="text-blue-400 font-bold bg-blue-900/40 px-2 py-1 rounded mr-2">主なデータ</span>DNA/RNAの塩基配列（GenBank）、学術論文（PubMed）、ゲノム情報など、生物学に関するあらゆるデータ。</li>
+                                <li><span className="text-blue-400 font-bold bg-blue-900/40 px-2 py-1 rounded mr-2">特徴</span>PubMedを含め、世界中の研究者が毎日利用する巨大なハブ。次世代シーケンサーの登場により、データは日々爆発的に増え続けている。</li>
+                            </ul>
+                        </div>
+                        <div className="bg-slate-800/80 border border-blue-500/30 p-8 rounded-2xl flex flex-col h-[450px]">
+                            <h4 className="text-xl font-bold text-white mb-2 text-center">GenBank 塩基配列 登録数の推移</h4>
+                            <p className="text-blue-300 text-center text-sm mb-6 font-mono font-bold">2億4,000万件以上 (240 Million+)</p>
+                            <div className="flex-1 flex items-end justify-between px-4 pb-2 border-b-2 border-l-2 border-slate-600 relative">
+                                <div className="absolute w-full h-[1px] bg-slate-700/50 bottom-[33%] left-0"></div>
+                                <div className="absolute w-full h-[1px] bg-slate-700/50 bottom-[66%] left-0"></div>
+                                {[
+                                    { year: '1982', val: 606, h: 1 }, 
+                                    { year: '1990', val: 39723, h: 2 }, 
+                                    { year: '2000', val: 10106023, h: 8 }, 
+                                    { year: '2005', val: 52016762, h: 22 }, 
+                                    { year: '2010', val: 128919630, h: 54 }, 
+                                    { year: '2015', val: 188372017, h: 78 }, 
+                                    { year: '2020', val: 221295740, h: 92 }, 
+                                    { year: '現在', val: 240000000, h: 100 }
+                                ].map((d, i) => (
+                                    <div key={i} className="flex flex-col items-center w-10">
+                                        <div className="w-8 bg-gradient-to-t from-blue-700 to-cyan-400 rounded-t-md bar-grow shadow-[0_0_15px_rgba(56,189,248,0.3)] group relative cursor-pointer" style={{ height: `${d.h * 3}px` }}>
+                                            {/* Tooltip */}
+                                            <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-900 text-blue-200 text-[10px] py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10 font-mono">
+                                                {d.val.toLocaleString()}件
+                                            </div>
+                                        </div>
+                                        <span className="text-slate-400 text-[10px] mt-2 font-mono">{d.year}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            ),
+
+            // Slide 5: PDB 詳細
+            () => (
+                <div className="flex flex-col justify-center h-full px-16 slide-enter relative">
+                    <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-600/20 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3"></div>
+                    <h2 className="text-4xl font-black text-white mb-8 flex items-center gap-4 border-b-2 border-emerald-500/50 pb-4">
+                        <i data-lucide="box" className="w-10 h-10 text-emerald-400"></i> 2. PDB (Protein Data Bank)
+                    </h2>
+                    
+                    <div className="grid grid-cols-2 gap-10 items-center">
+                        <div>
+                            <h3 className="text-3xl font-black text-emerald-300 mb-4">タンパク質立体構造の国際データベース</h3>
+                            <ul className="text-slate-200 space-y-4 text-lg bg-slate-800/50 p-6 rounded-2xl border border-slate-700 backdrop-blur-sm">
+                                <li><span className="text-emerald-400 font-bold bg-emerald-900/40 px-2 py-1 rounded mr-2">所属機関</span><span className="font-bold text-white text-xl">アメリカ発・現在は国際組織(wwPDB)</span></li>
+                                <li><span className="text-emerald-400 font-bold bg-emerald-900/40 px-2 py-1 rounded mr-2">設立</span>1971年（世界初の生命科学データベース）</li>
+                                <li><span className="text-emerald-400 font-bold bg-emerald-900/40 px-2 py-1 rounded mr-2">主なデータ</span>X線結晶構造解析やクライオ電顕など、<span className="font-bold text-emerald-300">「実験的」</span>に解明された生体高分子の3D構造。</li>
+                                <li><span className="text-emerald-400 font-bold bg-emerald-900/40 px-2 py-1 rounded mr-2">特徴</span>最初の登録は「ミオグロビン」や「リゾチーム」などわずか7件から始まった歴史あるDB。研究者の泥臭い実験努力の結晶であり、薬や他の分子と結合したリアルな「機能する瞬間」が記録されている。</li>
+                            </ul>
+                        </div>
+                        <div className="bg-slate-800/80 border border-emerald-500/30 p-8 rounded-2xl flex flex-col h-[450px]">
+                            <h4 className="text-xl font-bold text-white mb-2 text-center">PDB 構造登録数の推移</h4>
+                            <p className="text-emerald-300 text-center text-sm mb-6 font-mono font-bold">約22万件 (220,000+)</p>
+                            <div className="flex-1 flex items-end justify-between px-4 pb-2 border-b-2 border-l-2 border-slate-600 relative">
+                                <div className="absolute w-full h-[1px] bg-slate-700/50 bottom-[33%] left-0"></div>
+                                <div className="absolute w-full h-[1px] bg-slate-700/50 bottom-[66%] left-0"></div>
+                                {[
+                                    { year: '1971', val: 7, h: 1 }, 
+                                    { year: '1980', val: 69, h: 2 }, 
+                                    { year: '1990', val: 507, h: 5 }, 
+                                    { year: '2000', val: 13593, h: 15 }, 
+                                    { year: '2010', val: 69796, h: 35 }, 
+                                    { year: '2015', val: 114515, h: 55 }, 
+                                    { year: '2020', val: 172900, h: 80 }, 
+                                    { year: '現在', val: 220000, h: 100 }
+                                ].map((d, i) => (
+                                    <div key={i} className="flex flex-col items-center w-10">
+                                        <div className="w-8 bg-gradient-to-t from-emerald-700 to-teal-400 rounded-t-md bar-grow shadow-[0_0_15px_rgba(52,211,153,0.3)] group relative cursor-pointer" style={{ height: `${d.h * 3}px` }}>
+                                            <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-900 text-emerald-200 text-[10px] py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10 font-mono">
+                                                {d.val.toLocaleString()}件
+                                            </div>
+                                        </div>
+                                        <span className="text-slate-400 text-[10px] mt-2 font-mono">{d.year}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            ),
+
+            // Slide 6: AlphaFold 詳細
+            () => (
+                <div className="flex flex-col justify-center h-full px-16 slide-enter relative">
+                    <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-fuchsia-600/20 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3"></div>
+                    <h2 className="text-4xl font-black text-white mb-8 flex items-center gap-4 border-b-2 border-fuchsia-500/50 pb-4">
+                        <i data-lucide="sparkles" className="w-10 h-10 text-fuchsia-400"></i> 3. AlphaFold Protein Structure Database
+                    </h2>
+                    
+                    <div className="grid grid-cols-2 gap-10 items-center">
+                        <div>
+                            <h3 className="text-3xl font-black text-fuchsia-300 mb-4">AIによるタンパク質構造予測の革命</h3>
+                            <ul className="text-slate-200 space-y-4 text-lg bg-slate-800/50 p-6 rounded-2xl border border-slate-700 backdrop-blur-sm">
+                                <li><span className="text-fuchsia-400 font-bold bg-fuchsia-900/40 px-2 py-1 rounded mr-2">所属機関</span><span className="font-bold text-white text-xl">イギリス・欧州（DeepMind & EMBL-EBI）</span></li>
+                                <li><span className="text-fuchsia-400 font-bold bg-fuchsia-900/40 px-2 py-1 rounded mr-2">公開</span>2021年</li>
+                                <li><span className="text-fuchsia-400 font-bold bg-fuchsia-900/40 px-2 py-1 rounded mr-2">主なデータ</span>アミノ酸配列から、AI（深層学習）が高精度に予測したタンパク質の3D構造。</li>
+                                <li><span className="text-fuchsia-400 font-bold bg-fuchsia-900/40 px-2 py-1 rounded mr-2">特徴</span>PDBが50年かけて集めたデータの数百倍を、わずか数年で予測。「地球上の既知のほぼすべてのタンパク質」の構造が一気に公開された。</li>
+                            </ul>
+                        </div>
+                        <div className="bg-slate-800/80 border border-fuchsia-500/30 p-8 rounded-2xl flex flex-col h-[450px]">
+                            <h4 className="text-xl font-bold text-white mb-2 text-center">AlphaFold 予測構造公開数の推移</h4>
+                            <p className="text-fuchsia-300 text-center text-sm mb-6 font-mono font-bold">2億1,400万件以上 (214 Million+)</p>
+                            <div className="flex-1 flex items-end justify-between px-4 pb-2 border-b-2 border-l-2 border-slate-600 relative">
+                                <div className="absolute w-full h-[1px] bg-slate-700/50 bottom-[33%] left-0"></div>
+                                <div className="absolute w-full h-[1px] bg-slate-700/50 bottom-[66%] left-0"></div>
+                                {[
+                                    { year: '2020', val: 0, h: 0 }, 
+                                    { year: '2021(Jul)', val: 350000, h: 5 },  
+                                    { year: '2021(Dec)', val: 1000000, h: 10 }, 
+                                    { year: '2022(Jan)', val: 2000000, h: 15 },
+                                    { year: '2022(Jul)', val: 214000000, h: 100 }, 
+                                    { year: '2023', val: 214000000, h: 100 }, 
+                                    { year: '現在', val: 214000000, h: 100 }
+                                ].map((d, i) => (
+                                    <div key={i} className="flex flex-col items-center w-10">
+                                        <div className="w-8 bg-gradient-to-t from-fuchsia-700 to-pink-400 rounded-t-md bar-grow shadow-[0_0_15px_rgba(232,121,249,0.3)] group relative cursor-pointer" style={{ height: `${d.h * 3}px` }}>
+                                            <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-900 text-fuchsia-200 text-[10px] py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10 font-mono">
+                                                {d.val.toLocaleString()}件
+                                            </div>
+                                        </div>
+                                        <span className="text-slate-400 text-[10px] mt-2 font-mono text-center leading-tight">{d.year}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            ),
+
+            // Slide 7: 2024年ノーベル化学賞
+            () => (
+                <div className="flex flex-col justify-center h-full px-16 slide-enter relative">
+                    <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-yellow-600/20 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3"></div>
+                    <h2 className="text-4xl font-black text-white mb-8 flex items-center gap-4 border-b-2 border-yellow-500/50 pb-4">
+                        <i data-lucide="award" className="w-10 h-10 text-yellow-400"></i> 2024年ノーベル化学賞と「AlphaFold」の衝撃
+                    </h2>
+                    
+                    <div className="flex flex-col gap-6">
+                        <div className="bg-slate-800/80 border border-yellow-500/30 p-8 rounded-2xl relative shadow-xl">
+                            <h3 className="text-3xl font-black text-yellow-300 mb-6">50年来の難問「タンパク質折り畳み問題」をAIが解決</h3>
+                            <p className="text-slate-200 text-xl leading-relaxed mb-6 font-medium">
+                                2024年のノーベル化学賞は、AIによる高精度なタンパク質立体構造予測モデル<span className="text-fuchsia-400 font-black">「AlphaFold」</span>を開発したGoogle DeepMindのデミス・ハサビスとジョン・ジャンパー、そして計算機による新規タンパク質設計を開拓したデビッド・ベイカーに授与されました。
+                            </p>
+                            
+                            <div className="grid grid-cols-2 gap-8 mt-4">
+                                <div className="bg-slate-900/60 p-6 rounded-xl border-l-4 border-fuchsia-500 relative overflow-hidden group">
+                                    <div className="absolute -right-4 -bottom-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                                        <i data-lucide="cpu" className="w-32 h-32 text-fuchsia-400"></i>
+                                    </div>
+                                    <h4 className="text-2xl font-black text-fuchsia-300 mb-3 flex items-center gap-2 relative z-10">
+                                        何がすごかったのか？
+                                    </h4>
+                                    <p className="text-slate-300 text-base leading-relaxed relative z-10">
+                                        DNAから翻訳された「アミノ酸配列情報」だけを入力として、タンパク質がどう折り畳まれて3D構造になるかを、<span className="text-white font-bold border-b-2 border-fuchsia-400">実験と同等の精度（原子レベル）で予測</span>できるAIを完成させました。
+                                    </p>
+                                </div>
+
+                                <div className="bg-slate-900/60 p-6 rounded-xl border-l-4 border-emerald-500 relative overflow-hidden group">
+                                    <div className="absolute -right-4 -bottom-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                                        <i data-lucide="rocket" className="w-32 h-32 text-emerald-400"></i>
+                                    </div>
+                                    <h4 className="text-2xl font-black text-emerald-300 mb-3 flex items-center gap-2 relative z-10">
+                                        科学のスピードが劇的に加速
+                                    </h4>
+                                    <p className="text-slate-300 text-base leading-relaxed relative z-10">
+                                        PDBが世界中の研究者の泥臭い実験で50年かけて集めた構造は約20万件。対してAlphaFoldは、<span className="text-white font-bold border-b-2 border-emerald-400">わずか1年足らずで地球上の既知の全タンパク質（約2億件）</span>の構造を予測・公開し、創薬や疾病研究のあり方を根底から覆しました。
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            ),
+
+            // Slide 8: Bio-Edu Suite 全体概要 (6 Phases)
+            () => (
+                <div className="flex flex-col justify-center h-full px-16 slide-enter relative">
+                    <h2 className="text-4xl font-black text-white mb-5 flex items-center gap-4 border-b-2 border-slate-700 pb-4">
+                        <i data-lucide="layers" className="w-10 h-10 text-cyan-400"></i> Bio-Edu Suite：6つの解析フェーズ
+                    </h2>
+                    <div className="flex justify-between items-end mb-6">
+                        <p className="text-lg text-slate-200 font-bold leading-relaxed">
+                            高校生物の「知識」を「データ解析の体験」へ変える統合プラットフォーム。<br/>
+                            研究現場のリアルなワークフローを、<span className="text-yellow-400 border-b-2 border-yellow-400 pb-0.5">6つのフェーズ（全14アプリ＋ハブ＆拡張パック）</span>で完全再現。
+                        </p>
+                        <p className="text-cyan-200 font-mono bg-slate-800 px-4 py-2 rounded-lg border border-cyan-500/30 shadow-lg text-xs">
+                            https://katsumasashibata.github.io/Bio-Edu-Suite/
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-5">
+                        {/* Phase 1 */}
+                        <div className="bg-gradient-to-b from-teal-900/40 to-slate-800 border-t-4 border-teal-400 p-5 rounded-2xl shadow-lg flex flex-col items-center text-center">
+                            <i data-lucide="layout-grid" className="w-9 h-9 text-teal-400 mb-2"></i>
+                            <span className="bg-teal-500/20 text-teal-300 font-black px-3 py-0.5 rounded-full text-xs mb-1.5">Phase 1</span>
+                            <h3 className="text-lg font-black text-white mb-1">収集・ハブ</h3>
+                            <p className="text-xs text-teal-200/80 font-mono">Investigation Dashboard</p>
+                        </div>
+                        {/* Phase 2 */}
+                        <div className="bg-gradient-to-b from-cyan-900/50 to-slate-800 border-t-4 border-cyan-400 p-5 rounded-2xl shadow-lg relative flex flex-col items-center text-center ring-1 ring-cyan-400/50">
+                            <div className="absolute -top-2.5 -right-2.5 bg-rose-500 text-white font-black text-[10px] px-2.5 py-0.5 rounded-full border-2 border-slate-900 flex items-center gap-1 pulse-soft">
+                                <i data-lucide="star" className="w-2.5 h-2.5 fill-white"></i> TODAY
+                            </div>
+                            <i data-lucide="dna" className="w-9 h-9 text-cyan-400 mb-2"></i>
+                            <span className="bg-cyan-500/20 text-cyan-300 font-black px-3 py-0.5 rounded-full text-xs mb-1.5">Phase 2</span>
+                            <h3 className="text-lg font-black text-white mb-1">DNAラボ（①〜⑧）</h3>
+                            <p className="text-xs text-cyan-200/80 font-mono">PCR / 配列整列 / BLAST / 系統樹</p>
+                        </div>
+                        {/* Phase 3 */}
+                        <div className="bg-gradient-to-b from-blue-900/40 to-slate-800 border-t-4 border-blue-400 p-5 rounded-2xl shadow-lg flex flex-col items-center text-center">
+                            <i data-lucide="ruler" className="w-9 h-9 text-blue-400 mb-2"></i>
+                            <span className="bg-blue-500/20 text-blue-300 font-black px-3 py-0.5 rounded-full text-xs mb-1.5">Phase 3</span>
+                            <h3 className="text-lg font-black text-white mb-1">形態ラボ（⑨）</h3>
+                            <p className="text-xs text-blue-200/80 font-mono">Morphometrics Studio</p>
+                        </div>
+                        {/* Phase 4 */}
+                        <div className="bg-gradient-to-b from-purple-900/40 to-slate-800 border-t-4 border-purple-400 p-5 rounded-2xl shadow-lg flex flex-col items-center text-center">
+                            <i data-lucide="scale" className="w-9 h-9 text-purple-400 mb-2"></i>
+                            <span className="bg-purple-500/20 text-purple-300 font-black px-3 py-0.5 rounded-full text-xs mb-1.5">Phase 4</span>
+                            <h3 className="text-lg font-black text-white mb-1">統合検証ルーム（⑩・⑪）</h3>
+                            <p className="text-xs text-purple-200/80 font-mono">タングルグラム / 変異比較解析</p>
+                        </div>
+                        {/* Phase 5 */}
+                        <div className="bg-gradient-to-b from-rose-900/40 to-slate-800 border-t-4 border-rose-400 p-5 rounded-2xl shadow-lg flex flex-col items-center text-center">
+                            <i data-lucide="bar-chart-2" className="w-9 h-9 text-rose-400 mb-2"></i>
+                            <span className="bg-rose-500/20 text-rose-300 font-black px-3 py-0.5 rounded-full text-xs mb-1.5">Phase 5</span>
+                            <h3 className="text-lg font-black text-white mb-1">統計遺伝学（⑫）</h3>
+                            <p className="text-xs text-rose-200/80 font-mono">Statistical Genetics Lab</p>
+                        </div>
+                        {/* Phase 6 */}
+                        <div className="bg-gradient-to-b from-orange-900/50 to-slate-800 border-t-4 border-orange-400 p-5 rounded-2xl shadow-lg relative flex flex-col items-center text-center ring-1 ring-orange-400/50">
+                            <div className="absolute -top-2.5 -right-2.5 bg-rose-500 text-white font-black text-[10px] px-2.5 py-0.5 rounded-full border-2 border-slate-900 flex items-center gap-1 pulse-soft">
+                                <i data-lucide="star" className="w-2.5 h-2.5 fill-white"></i> TODAY
+                            </div>
+                            <i data-lucide="box" className="w-9 h-9 text-orange-400 mb-2"></i>
+                            <span className="bg-orange-500/20 text-orange-300 font-black px-3 py-0.5 rounded-full text-xs mb-1.5">Phase 6</span>
+                            <h3 className="text-lg font-black text-white mb-1">構造生物学（⑬・⑭）</h3>
+                            <p className="text-xs text-orange-200/80 font-mono">セントラルドグマ / 3D立体構造</p>
+                        </div>
+                    </div>
+                </div>
+            ),
+
+            // Slide 9: Phase 1 & Phase 2前半（①〜④）
+            () => (
+                <div className="flex flex-col justify-center h-full px-16 slide-enter relative">
+                    <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-teal-600/10 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3"></div>
+
+                    <div className="flex items-center gap-3 mb-3">
+                        <span className="bg-teal-500 text-white font-black px-4 py-1.5 rounded-full text-sm tracking-wider shadow-lg shadow-teal-500/30">Phase 1 &amp; Phase 2 (前半)</span>
+                        <span className="text-teal-300 font-mono font-bold text-lg">Dashboard / Wet-Lab &amp; Trace</span>
+                    </div>
+                    <h2 className="text-4xl font-black text-white mb-7 border-b-2 border-teal-500/50 pb-4">
+                        データ管理・PCRシミュレーション・波形編集
+                    </h2>
+
+                    <div className="bg-slate-800/70 border border-teal-500/40 px-6 py-4 rounded-2xl mb-6 flex items-center gap-5">
+                        <div className="w-12 h-12 bg-teal-500/20 text-teal-300 rounded-full flex items-center justify-center shrink-0">
+                            <i data-lucide="layout-grid" className="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h3 className="font-bold text-teal-200 text-lg">Phase 1：Investigation Dashboard（収集・ハブ）</h3>
+                            <p className="text-sm text-slate-300">標本の画像・形態計測・サンガー波形（.ab1）・塩基配列を一元管理し、各解析アプリへシームレスにデータを受け渡します。</p>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-4 gap-5">
+                        <div className="bg-slate-800/80 border border-slate-600 p-5 rounded-2xl flex flex-col items-center text-center">
+                            <div className="w-12 h-12 bg-cyan-500/20 text-cyan-400 rounded-full flex items-center justify-center mb-3">
+                                <i data-lucide="pipette" className="w-6 h-6"></i>
+                            </div>
+                            <h3 className="font-bold text-white text-base mb-2">① PCR Master Mix Studio</h3>
+                            <p className="text-xs text-slate-300 leading-relaxed">PCR試薬調製の濃度計算と分注計画をシミュレーション。</p>
+                        </div>
+                        <div className="bg-slate-800/80 border border-slate-600 p-5 rounded-2xl flex flex-col items-center text-center">
+                            <div className="w-12 h-12 bg-cyan-500/20 text-cyan-400 rounded-full flex items-center justify-center mb-3">
+                                <i data-lucide="thermometer" className="w-6 h-6"></i>
+                            </div>
+                            <h3 className="font-bold text-white text-base mb-2">② Thermal Cycler Simulator</h3>
+                            <p className="text-xs text-slate-300 leading-relaxed">温度サイクルとTm値からDNA増幅の妥当性を検証。</p>
+                        </div>
+                        <div className="bg-slate-800/80 border border-slate-600 p-5 rounded-2xl flex flex-col items-center text-center">
+                            <div className="w-12 h-12 bg-cyan-500/20 text-cyan-400 rounded-full flex items-center justify-center mb-3">
+                                <i data-lucide="barcode" className="w-6 h-6"></i>
+                            </div>
+                            <h3 className="font-bold text-white text-base mb-2">③ Virtual PCR &amp; RFLP</h3>
+                            <p className="text-xs text-slate-300 leading-relaxed">仮想ゲル上でPCR増幅産物と制限酵素切断バンドを予測。</p>
+                        </div>
+                        <div className="bg-slate-800/80 border border-slate-600 p-5 rounded-2xl flex flex-col items-center text-center">
+                            <div className="w-12 h-12 bg-cyan-500/20 text-cyan-400 rounded-full flex items-center justify-center mb-3">
+                                <i data-lucide="activity" className="w-6 h-6"></i>
+                            </div>
+                            <h3 className="font-bold text-white text-base mb-2">④ Sanger Trace Editor</h3>
+                            <p className="text-xs text-slate-300 leading-relaxed">サンガー波形（.ab1）の品質確認と両端ノイズのトリミング。</p>
+                        </div>
+                    </div>
+                </div>
+            ),
+
+            // Slide 10: Phase 2後半（⑤〜⑧）
+            () => (
+                <div className="flex flex-col justify-center h-full px-16 slide-enter relative">
+                    <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-cyan-600/10 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3"></div>
+
+                    <div className="flex items-center gap-3 mb-3">
+                        <span className="bg-cyan-500 text-white font-black px-4 py-1.5 rounded-full text-sm tracking-wider shadow-lg shadow-cyan-500/30">Phase 2 (後半)</span>
+                        <span className="text-cyan-400 font-mono font-bold text-lg">DNA Lab：Alignment, BLAST &amp; Phylogeny</span>
+                    </div>
+                    <h2 className="text-4xl font-black text-white mb-8 border-b-2 border-cyan-500/50 pb-4">
+                        配列アライメント・DB検索・分子系統樹
+                    </h2>
+
+                    <div className="grid grid-cols-2 gap-6">
+                        {/* App 5 - TODAY */}
+                        <div className="bg-cyan-900/40 border-2 border-cyan-400 p-6 rounded-2xl relative flex items-center gap-5 shadow-[0_0_25px_rgba(34,211,238,0.25)]">
+                            <div className="absolute -top-3 -right-3 bg-rose-500 text-white font-black text-xs px-3 py-1 rounded-full border-2 border-slate-900 z-20 flex items-center gap-1 pulse-soft">
+                                <i data-lucide="star" className="w-3 h-3 fill-white"></i> TODAY
+                            </div>
+                            <div className="w-14 h-14 bg-cyan-500 text-white rounded-full flex items-center justify-center shrink-0 shadow-lg">
+                                <i data-lucide="align-left" className="w-7 h-7"></i>
+                            </div>
+                            <div>
+                                <h3 className="font-bold text-cyan-100 text-xl mb-1.5">⑤ DNA Alignment Studio</h3>
+                                <p className="text-sm text-cyan-100/90 leading-relaxed">NCBIから直接配列を取得し、複数の塩基配列を整列。1塩基の変異箇所を特定し、CLUSTAL保存・FASTAコピーを行います。</p>
+                            </div>
+                        </div>
+
+                        {/* App 6 - TODAY */}
+                        <div className="bg-cyan-900/40 border-2 border-cyan-400 p-6 rounded-2xl relative flex items-center gap-5 shadow-[0_0_25px_rgba(34,211,238,0.25)]">
+                            <div className="absolute -top-3 -right-3 bg-rose-500 text-white font-black text-xs px-3 py-1 rounded-full border-2 border-slate-900 z-20 flex items-center gap-1 pulse-soft">
+                                <i data-lucide="star" className="w-3 h-3 fill-white"></i> TODAY
+                            </div>
+                            <div className="w-14 h-14 bg-cyan-500 text-white rounded-full flex items-center justify-center shrink-0 shadow-lg">
+                                <i data-lucide="printer" className="w-7 h-7"></i>
+                            </div>
+                            <div>
+                                <h3 className="font-bold text-cyan-100 text-xl mb-1.5">⑥ Alignment Print Studio</h3>
+                                <p className="text-sm text-cyan-100/90 leading-relaxed">レポートの再現性証拠として、CLUSTAL形式のアライメント結果を等幅フォント・改ページ防止レイアウトでPDF出力します。</p>
+                            </div>
+                        </div>
+
+                        {/* App 7 */}
+                        <div className="bg-slate-800/80 border border-slate-600 p-6 rounded-2xl relative flex items-center gap-5">
+                            <div className="w-14 h-14 bg-cyan-500/20 text-cyan-400 rounded-full flex items-center justify-center shrink-0">
+                                <i data-lucide="search" className="w-7 h-7"></i>
+                            </div>
+                            <div>
+                                <h3 className="font-bold text-white text-xl mb-1.5">⑦ Virtual BLAST Explorer</h3>
+                                <p className="text-sm text-slate-300 leading-relaxed">未知の塩基配列をデータベースと照合し、スコアとE-valueから生物種と遺伝子を特定（ホモロジー検索）します。</p>
+                            </div>
+                        </div>
+
+                        {/* App 8 - TODAY */}
+                        <div className="bg-cyan-900/40 border-2 border-cyan-400 p-6 rounded-2xl relative flex items-center gap-5 shadow-[0_0_25px_rgba(34,211,238,0.25)]">
+                            <div className="absolute -top-3 -right-3 bg-rose-500 text-white font-black text-xs px-3 py-1 rounded-full border-2 border-slate-900 z-20 flex items-center gap-1 pulse-soft">
+                                <i data-lucide="star" className="w-3 h-3 fill-white"></i> TODAY
+                            </div>
+                            <div className="w-14 h-14 bg-cyan-500 text-white rounded-full flex items-center justify-center shrink-0 shadow-lg">
+                                <i data-lucide="network" className="w-7 h-7"></i>
+                            </div>
+                            <div>
+                                <h3 className="font-bold text-cyan-100 text-xl mb-1.5">⑧ Phylogenetic Tree Builder</h3>
+                                <p className="text-sm text-cyan-100/90 leading-relaxed">整列済み配列から遺伝的距離行列を算出し、UPGMA法・NJ法等で進化の系統樹を構築。距離行列CSVと系統樹PNGを出力します。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            ),
+
+            // Slide 11: Phase 3〜5 & Extra
+            () => (
+                <div className="flex flex-col justify-center h-full px-16 slide-enter relative">
+                    <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-purple-600/10 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3"></div>
+
+                    <div className="flex items-center gap-3 mb-3">
+                        <span className="bg-purple-500 text-white font-black px-4 py-1.5 rounded-full text-sm tracking-wider shadow-lg shadow-purple-500/30">Phase 3 – 5 &amp; Extra</span>
+                        <span className="text-purple-300 font-mono font-bold text-lg">Morphology, Integration &amp; Quantitative Genetics</span>
+                    </div>
+                    <h2 className="text-4xl font-black text-white mb-8 border-b-2 border-purple-500/50 pb-4">
+                        形態・統合分類・統計遺伝学へ広がる解析群
+                    </h2>
+
+                    <div className="grid grid-cols-3 gap-6 mb-6">
+                        <div className="bg-slate-800/80 border border-blue-500/40 p-6 rounded-2xl flex flex-col">
+                            <span className="text-blue-400 font-black text-xs mb-2">Phase 3：形態ラボ</span>
+                            <h3 className="font-bold text-white text-xl mb-2 flex items-center gap-2">
+                                <i data-lucide="ruler" className="w-5 h-5 text-blue-400"></i> ⑨ Morphometrics Studio
+                            </h3>
+                            <p className="text-sm text-slate-300 leading-relaxed">画像上のランドマーク計測から形態的特徴を定量化し、主成分分析（PCA）等で形の違いを可視化します。</p>
+                        </div>
+
+                        <div className="bg-slate-800/80 border border-purple-500/40 p-6 rounded-2xl flex flex-col">
+                            <span className="text-purple-400 font-black text-xs mb-2">Phase 4：統合検証ルーム</span>
+                            <h3 className="font-bold text-white text-xl mb-2 flex items-center gap-2">
+                                <i data-lucide="scale" className="w-5 h-5 text-purple-400"></i> ⑩・⑪ 統合検証アプリ
+                            </h3>
+                            <p className="text-sm text-slate-300 leading-relaxed">分子系統樹と形態デンドログラムを対照するタングルグラム解析（⑩）や、複数検体の変異比較（⑪）を行います。</p>
+                        </div>
+
+                        <div className="bg-slate-800/80 border border-rose-500/40 p-6 rounded-2xl flex flex-col">
+                            <span className="text-rose-400 font-black text-xs mb-2">Phase 5：統計遺伝学</span>
+                            <h3 className="font-bold text-white text-xl mb-2 flex items-center gap-2">
+                                <i data-lucide="bar-chart-2" className="w-5 h-5 text-rose-400"></i> ⑫ Statistical Genetics Lab
+                            </h3>
+                            <p className="text-sm text-slate-300 leading-relaxed">遺伝要因（G）と環境要因（E）の寄与や検定統計量を解析し、集団レベルでの形質分布を評価します。</p>
+                        </div>
+                    </div>
+
+                    <div className="bg-amber-900/20 border border-amber-400/40 px-6 py-4 rounded-2xl flex items-center gap-4">
+                        <i data-lucide="package" className="w-7 h-7 text-amber-400 shrink-0"></i>
+                        <p className="text-sm text-amber-100 leading-relaxed">
+                            <span className="font-bold text-amber-300">Extra：Lab Packs（教材パック）</span> — 本日の哺乳類 <i>cytb</i> 解析カセットをはじめ、単元別の専用データセットや拡張ラボを収録しています。
+                        </p>
+                    </div>
+                </div>
+            ),
+
+            // Slide 12: Phase 6
+            () => (
+                <div className="flex flex-col justify-center h-full px-16 slide-enter relative">
+                    <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-orange-600/15 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3"></div>
+
+                    <div className="flex items-center gap-3 mb-3">
+                        <span className="bg-orange-500 text-white font-black px-4 py-1.5 rounded-full text-sm tracking-wider shadow-lg shadow-orange-500/30">Phase 6</span>
+                        <span className="text-orange-400 font-mono font-bold text-lg">Structural Biology：Central Dogma &amp; 3D Structure</span>
+                    </div>
+                    <h2 className="text-4xl font-black text-white mb-8 border-b-2 border-orange-500/50 pb-4">
+                        セントラルドグマと構造生物学
+                    </h2>
+
+                    <div className="grid grid-cols-2 gap-8 px-6">
+                        {/* App 13 - TODAY */}
+                        <div className="bg-orange-900/35 border-2 border-orange-400 p-8 rounded-2xl relative flex items-center gap-6 shadow-[0_0_25px_rgba(249,115,22,0.3)] transform scale-[1.02] z-10">
+                            <div className="absolute -top-3 -right-3 bg-rose-500 text-white font-black text-xs px-3 py-1 rounded-full border-2 border-slate-900 z-20 flex items-center gap-1 pulse-soft">
+                                <i data-lucide="star" className="w-3 h-3 fill-white"></i> TODAY
+                            </div>
+                            <div className="w-16 h-16 bg-orange-500 text-white rounded-full flex items-center justify-center shrink-0 shadow-lg">
+                                <i data-lucide="refresh-cw" className="w-8 h-8"></i>
+                            </div>
+                            <div>
+                                <h3 className="font-bold text-orange-100 text-2xl mb-2">⑬ Central Dogma Simulator</h3>
+                                <p className="text-orange-100/90 leading-relaxed">健常者・患者の2配列を自動比較し、DNAからmRNAへ転写・アミノ酸へ翻訳。突然変異箇所と化学的性質の変化を検出します。</p>
+                            </div>
+                        </div>
+                        {/* App 14 - TODAY */}
+                        <div className="bg-orange-900/35 border-2 border-orange-400 p-8 rounded-2xl relative flex items-center gap-6 shadow-[0_0_25px_rgba(249,115,22,0.3)] transform scale-[1.02] z-10">
+                            <div className="absolute -top-3 -right-3 bg-rose-500 text-white font-black text-xs px-3 py-1 rounded-full border-2 border-slate-900 z-20 flex items-center gap-1 pulse-soft">
+                                <i data-lucide="star" className="w-3 h-3 fill-white"></i> TODAY
+                            </div>
+                            <div className="w-16 h-16 bg-orange-500 text-white rounded-full flex items-center justify-center shrink-0 shadow-lg">
+                                <i data-lucide="box" className="w-8 h-8"></i>
+                            </div>
+                            <div>
+                                <h3 className="font-bold text-orange-100 text-2xl mb-2">⑭ Protein Structure Explorer</h3>
+                                <p className="text-orange-100/90 leading-relaxed">PDB実測構造とAlphaFold予測構造（P68871）を3D可視化。ハイドロパシーや断面カットで四次構造の異常重合を検証します。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            ),
+
+            // Slide 13: 本日の実験概要
+            () => (
+                <div className="flex flex-col justify-center h-full px-16 slide-enter">
+                    <h2 className="text-4xl font-black text-white mb-10 flex items-center gap-4 border-b-2 border-slate-700 pb-4">
+                        <i data-lucide="flask-conical" className="w-10 h-10 text-rose-400"></i> 本日の実験ミッション
+                    </h2>
+
+                    <div className="flex flex-col gap-8">
+                        <div className="bg-gradient-to-r from-orange-900/35 to-slate-800/40 border-l-8 border-orange-500 p-8 rounded-r-3xl shadow-lg relative overflow-hidden">
+                            <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500 blur-3xl opacity-20"></div>
+                            <div className="flex items-center gap-3 mb-4">
+                                <span className="bg-cyan-500 text-white font-black px-3 py-1 rounded-full text-xs">Phase 2（⑤・⑥）</span>
+                                <span className="bg-orange-500 text-white font-black px-3 py-1 rounded-full text-xs">Phase 6（⑬・⑭）</span>
+                                <h3 className="text-3xl font-black text-orange-300">【実験1】鎌状赤血球症のHb解析（ミクロ）</h3>
+                            </div>
+                            <ul className="text-slate-200 space-y-3 text-xl">
+                                <li><span className="text-orange-400 font-bold mr-2">● 抽出:</span> NCBIの生データから「CDS（コード領域）」を抽出・アライメント（アプリ⑤・⑥）。</li>
+                                <li><span className="text-orange-400 font-bold mr-2">● 翻訳:</span> 1塩基の突然変異を特定し、アミノ酸の性質変化（親水性→疎水性）を検証（アプリ⑬）。</li>
+                                <li><span className="text-orange-400 font-bold mr-2">● 観察:</span> 四次構造の異常重合（2HBS）と酸素結合による解除（5E6E）、AlphaFold予測（P68871）を3D比較（アプリ⑭）。</li>
+                            </ul>
+                        </div>
+
+                        <div className="bg-gradient-to-r from-cyan-900/35 to-slate-800/40 border-l-8 border-cyan-500 p-8 rounded-r-3xl shadow-lg relative overflow-hidden">
+                            <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500 blur-3xl opacity-20"></div>
+                            <div className="flex items-center gap-3 mb-4">
+                                <span className="bg-cyan-500 text-white font-black px-3 py-1 rounded-full text-xs">Phase 2（⑤・⑧）</span>
+                                <h3 className="text-3xl font-black text-cyan-300">【実験2】哺乳類の分子系統樹（マクロ）</h3>
+                            </div>
+                            <ul className="text-slate-200 space-y-3 text-xl">
+                                <li><span className="text-cyan-400 font-bold mr-2">● 読込:</span> 哺乳類4種（ウマ・ブタ・ウシ・ヒツジ）＋ニワトリ（外群）の <i>cytb</i> 遺伝子（計5種）を読み込む。</li>
+                                <li><span className="text-cyan-400 font-bold mr-2">● 比較:</span> 5種の配列をマルチプルアライメント（アプリ⑤）し、遺伝的距離行列を作成（アプリ⑧）。</li>
+                                <li><span className="text-cyan-400 font-bold mr-2">● 観察:</span> UPGMA法で分子系統樹を描画し、種の進化の歴史と近縁関係を可視化する。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            )
+        ];
+
+        function App() {
+            const [currentSlide, setCurrentSlide] = useState(0);
+
+            const nextSlide = useCallback(() => {
+                setCurrentSlide((prev) => (prev < slides.length - 1 ? prev + 1 : prev));
+            }, []);
+
+            const prevSlide = useCallback(() => {
+                setCurrentSlide((prev) => (prev > 0 ? prev - 1 : prev));
+            }, []);
+
+            useEffect(() => {
+                const handleKeyDown = (e) => {
+                    if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+                    if (e.key === 'ArrowLeft') prevSlide();
+                };
+                window.addEventListener('keydown', handleKeyDown);
+                return () => window.removeEventListener('keydown', handleKeyDown);
+            }, [nextSlide, prevSlide]);
+
+            useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, [currentSlide]);
+
+            const CurrentSlideComponent = slides[currentSlide];
+
+            return (
+                <div className="w-screen h-screen bg-slate-900 text-white relative overflow-hidden flex flex-col">
+                    {/* Top Progress Bar */}
+                    <div className="h-1 w-full bg-slate-800 absolute top-0 left-0 z-50">
+                        <div 
+                            className="h-full bg-cyan-500 transition-all duration-300" 
+                            style={{ width: `${((currentSlide + 1) / slides.length) * 100}%` }}
+                        ></div>
+                    </div>
+
+                    {/* Main Slide Area */}
+                    <div className="flex-1 relative">
+                        <CurrentSlideComponent key={currentSlide} />
+                    </div>
+
+                    {/* Footer Controls */}
+                    <div className="absolute bottom-6 w-full flex justify-between px-8 text-slate-500">
+                        <div className="text-sm font-bold tracking-widest">BIO-INFORMATICS DRY LAB</div>
+                        <div className="flex items-center gap-4">
+                            <button onClick={prevSlide} disabled={currentSlide === 0} className="hover:text-white disabled:opacity-30 transition-colors">
+                                <i data-lucide="chevron-left" className="w-8 h-8"></i>
+                            </button>
+                            <span className="font-mono text-lg">{currentSlide + 1} / {slides.length}</span>
+                            <button onClick={nextSlide} disabled={currentSlide === slides.length - 1} className="hover:text-white disabled:opacity-30 transition-colors">
+                                <i data-lucide="chevron-right" className="w-8 h-8"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+
+        // Initialize Icons
+        setTimeout(() => lucide.createIcons(), 100);
+    </script>
+</body>
+</html>

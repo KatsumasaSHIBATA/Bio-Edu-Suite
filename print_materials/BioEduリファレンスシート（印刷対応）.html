@@ -86,6 +86,11 @@
 
     <script type="text/babel">
         function App() {
+            React.useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, []);
             return (
                 <div className="min-h-screen bg-slate-50 print-wrapper flex flex-col items-center pb-10">
                     
@@ -268,16 +273,16 @@
                                                 {/* U */}
                                                 <tr className="border-b border-slate-300">
                                                     <td className="bg-slate-100 font-black text-[11px] border-r border-slate-300 text-slate-700">U</td>
-                                                    <td className="py-3 border-r border-slate-200">
+                                                    <td className="py-2 border-r border-slate-200">
                                                         UUU (Phe/F)<br/>UUC (Phe/F)<br/>UUA (Leu/L)<br/>UUG (Leu/L)
                                                     </td>
-                                                    <td className="py-3 border-r border-slate-200">
+                                                    <td className="py-2 border-r border-slate-200">
                                                         UCU (Ser/S)<br/>UCC (Ser/S)<br/>UCA (Ser/S)<br/>UCG (Ser/S)
                                                     </td>
-                                                    <td className="py-3 border-r border-slate-200">
+                                                    <td className="py-2 border-r border-slate-200">
                                                         UAU (Tyr/Y)<br/>UAC (Tyr/Y)<br/><span className="text-rose-600 font-bold bg-rose-50 px-0.5 rounded">UAA (終止)</span><br/><span className="text-rose-600 font-bold bg-rose-50 px-0.5 rounded">UAG (終止)</span>
                                                     </td>
-                                                    <td className="py-3 border-r border-slate-200">
+                                                    <td className="py-2 border-r border-slate-200">
                                                         UGU (Cys/C)<br/>UGC (Cys/C)<br/><span className="text-rose-600 font-bold bg-rose-50 px-0.5 rounded">UGA (終止)</span><br/>UGG (Trp/W)
                                                     </td>
                                                     <td className="bg-slate-50 font-bold text-slate-500 text-[8px]">
@@ -287,16 +292,16 @@
                                                 {/* C */}
                                                 <tr className="border-b border-slate-300">
                                                     <td className="bg-slate-100 font-black text-[11px] border-r border-slate-300 text-slate-700">C</td>
-                                                    <td className="py-3 border-r border-slate-200">
+                                                    <td className="py-2 border-r border-slate-200">
                                                         CUU (Leu/L)<br/>CUC (Leu/L)<br/>CUA (Leu/L)<br/>CUG (Leu/L)
                                                     </td>
-                                                    <td className="py-3 border-r border-slate-200">
+                                                    <td className="py-2 border-r border-slate-200">
                                                         CCU (Pro/P)<br/>CCC (Pro/P)<br/>CCA (Pro/P)<br/>CCG (Pro/P)
                                                     </td>
-                                                    <td className="py-3 border-r border-slate-200">
+                                                    <td className="py-2 border-r border-slate-200">
                                                         CAU (His/H)<br/>CAC (His/H)<br/>CAA (Gln/Q)<br/>CAG (Gln/Q)
                                                     </td>
-                                                    <td className="py-3 border-r border-slate-200">
+                                                    <td className="py-2 border-r border-slate-200">
                                                         CGU (Arg/R)<br/>CGC (Arg/R)<br/>CGA (Arg/R)<br/>CGG (Arg/R)
                                                     </td>
                                                     <td className="bg-slate-50 font-bold text-slate-500 text-[8px]">
@@ -306,16 +311,16 @@
                                                 {/* A */}
                                                 <tr className="border-b border-slate-300">
                                                     <td className="bg-slate-100 font-black text-[11px] border-r border-slate-300 text-slate-700">A</td>
-                                                    <td className="py-3 border-r border-slate-200">
+                                                    <td className="py-2 border-r border-slate-200">
                                                         AUU (Ile/I)<br/>AUC (Ile/I)<br/>AUA (Ile/I)<br/><span className="text-teal-600 font-bold bg-teal-50 px-0.5 rounded border border-teal-200 shadow-sm relative"><i data-lucide="star" className="w-2 h-2 absolute -left-2 top-0.5 fill-teal-500 text-teal-500"></i>AUG (Met/M)</span>
                                                     </td>
-                                                    <td className="py-3 border-r border-slate-200">
+                                                    <td className="py-2 border-r border-slate-200">
                                                         ACU (Thr/T)<br/>ACC (Thr/T)<br/>ACA (Thr/T)<br/>ACG (Thr/T)
                                                     </td>
-                                                    <td className="py-3 border-r border-slate-200">
+                                                    <td className="py-2 border-r border-slate-200">
                                                         AAU (Asn/N)<br/>AAC (Asn/N)<br/>AAA (Lys/K)<br/>AAG (Lys/K)
                                                     </td>
-                                                    <td className="py-3 border-r border-slate-200">
+                                                    <td className="py-2 border-r border-slate-200">
                                                         AGU (Ser/S)<br/>AGC (Ser/S)<br/>AGA (Arg/R)<br/>AGG (Arg/R)
                                                     </td>
                                                     <td className="bg-slate-50 font-bold text-slate-500 text-[8px]">
@@ -325,16 +330,16 @@
                                                 {/* G */}
                                                 <tr>
                                                     <td className="bg-slate-100 font-black text-[11px] border-r border-slate-300 text-slate-700 rounded-bl-lg">G</td>
-                                                    <td className="py-3 border-r border-slate-200">
+                                                    <td className="py-2 border-r border-slate-200">
                                                         GUU (Val/V)<br/>GUC (Val/V)<br/>GUA (Val/V)<br/>GUG (Val/V)
                                                     </td>
-                                                    <td className="py-3 border-r border-slate-200">
+                                                    <td className="py-2 border-r border-slate-200">
                                                         GCU (Ala/A)<br/>GCC (Ala/A)<br/>GCA (Ala/A)<br/>GCG (Ala/A)
                                                     </td>
-                                                    <td className="py-3 border-r border-slate-200">
+                                                    <td className="py-2 border-r border-slate-200">
                                                         GAU (Asp/D)<br/>GAC (Asp/D)<br/>GAA (Glu/E)<br/>GAG (Glu/E)
                                                     </td>
-                                                    <td className="py-3 border-r border-slate-200">
+                                                    <td className="py-2 border-r border-slate-200">
                                                         GGU (Gly/G)<br/>GGC (Gly/G)<br/>GGA (Gly/G)<br/>GGG (Gly/G)
                                                     </td>
                                                     <td className="bg-slate-50 font-bold text-slate-500 text-[8.5px] leading-normal rounded-br-lg">
@@ -403,44 +408,5 @@
             lucide.createIcons();
         }, 100);
     </script>
-
-  <!-- Session-Persistent Workspace 共通モジュール -->
-  <script src="./js/workspace_sync.js"></script>
-
-<!-- [Bio-Edu Suite v37.1] ハイブリッド初期化（非破壊上書きパッチ） -->
-<script>
-window.confirmDataReset = function() {
-    if (window.innerWidth <= 1024) {
-        const sidebar = document.querySelector('.sidebar');
-        const overlay = document.querySelector('.sidebar-overlay');
-        if (sidebar) sidebar.classList.remove('open');
-        if (overlay) overlay.classList.remove('open');
-    }
-    const isTeacher = localStorage.getItem('bio_edu_participant_id')?.toUpperCase().startsWith("TEACHER");
-    const msg = isTeacher 
-      ? "⚠️ 【確認】ルームを解散し、すべての生徒のデータおよびローカルデータを初期化して退出しますか？\nこの操作は取り消せません。" 
-      : "⚠️ 【確認】自分のクラウドデータおよびローカルデータを初期化し、ルームから退出しますか？\nこの操作は取り消せません。";
-
-    const showConf = typeof window.showConfirm === 'function' ? window.showConfirm : (typeof showConfirm === 'function' ? showConfirm : window.confirm);
-    
-    const executeReset = async () => {
-        window.isResetting = true;
-        if (typeof Storage !== 'undefined') Storage.prototype.setItem = function() {};
-        if (window.executeHybridReset) {
-            await window.executeHybridReset();
-        }
-        try { localStorage.clear(); } catch(e) {}
-        try { sessionStorage.clear(); } catch(e) {}
-        location.reload();
-    };
-
-    if (showConf === window.confirm) {
-        if (confirm(msg)) executeReset();
-    } else {
-        showConf(msg, executeReset, isTeacher ? "解散して初期化" : "初期化して退出");
-    }
-};
-</script>
-
 </body>
 </html>
