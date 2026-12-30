@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { getFirestore, enableIndexedDbPersistence, doc, setDoc, getDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getFirestore, enableIndexedDbPersistence, doc, setDoc, getDoc, deleteDoc, Timestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAFJ8dH4K50MCLAkHgaS6pqdvsTNUzAzHk",
@@ -570,11 +570,13 @@ export async function registerMasterPreset(taskCode, payload) {
     } catch (e) {}
 
     const createdAt = Date.now();
+    const ownerUid = auth.currentUser ? auth.currentUser.uid : "";
     const taskData = {
       taskCode: cleanCode,
       payload: sanitizedPayload,
       creatorRoom: currentRoomCode || "",
       creatorId: currentParticipantId || "",
+      ownerUid: ownerUid,
       createdAt: createdAt
     };
 
@@ -595,6 +597,7 @@ export async function registerMasterPreset(taskCode, payload) {
           chunkIndex: i,
           chunkCount: chunks.length,
           chunk: chunks[i],
+          ownerUid: ownerUid,
           createdAt: createdAt
         });
       }
@@ -606,6 +609,7 @@ export async function registerMasterPreset(taskCode, payload) {
         totalBytes: getUtf8ByteSize(serializedPayload),
         creatorRoom: currentRoomCode || "",
         creatorId: currentParticipantId || "",
+        ownerUid: ownerUid,
         createdAt: createdAt
       };
       await setDoc(globalDocRef, manifestData);
@@ -620,7 +624,11 @@ export async function registerMasterPreset(taskCode, payload) {
   } catch (e) {
     console.error("Master task registration error:", e);
     if (typeof showToast === 'function') {
-      showToast("課題の登録に失敗しました: " + (e.message || e), "error");
+      if (e && (e.code === 'permission-denied' || String(e.message || '').includes('permission-denied') || String(e.message || '').includes('Missing or insufficient permissions'))) {
+        showToast(`課題コード「${cleanCode}」は保護されているか他端末で発行済みです。学校略称を付けた別名（例: BIO-${cleanCode}）で発行してください`, "warning");
+      } else {
+        showToast("課題の登録に失敗しました: " + (e.message || e), "error");
+      }
     }
     throw e;
   } finally {
@@ -917,6 +925,7 @@ export async function saveCurrentWorkspace(isManual = false) {
 
     const snap = sanitizeSessionMap(rawSession);
     const nowTime = Date.now();
+    const expireAt = Timestamp.fromMillis(nowTime + 30 * 24 * 60 * 60 * 1000);
     localStorage.setItem('bio_edu_last_user_edit', nowTime.toString());
     sessionStorage.setItem('bio_edu_last_user_edit', nowTime.toString());
 
@@ -925,13 +934,14 @@ export async function saveCurrentWorkspace(isManual = false) {
       const roomPayload = {
         roomCode: currentRoomCode,
         lastActive: nowTime,
+        expireAt: expireAt,
         teacherId: currentParticipantId,
         teacherUpdatedAt: nowTime,
         teacherLiveState: snap
       };
       await setDoc(roomRef, roomPayload);
     } else {
-      await setDoc(roomRef, { roomCode: currentRoomCode, lastActive: nowTime }, { merge: true });
+      await setDoc(roomRef, { roomCode: currentRoomCode, lastActive: nowTime, expireAt: expireAt }, { merge: true });
     }
 
     const docRef = doc(db, `rooms/${currentRoomCode}/participants`, currentParticipantId);
@@ -939,7 +949,8 @@ export async function saveCurrentWorkspace(isManual = false) {
       workspace: snap,
       participantId: currentParticipantId,
       isTeacher: isTeacher,
-      lastUpdated: nowTime
+      lastUpdated: nowTime,
+      expireAt: expireAt
     });
 
     if (typeof showToast === 'function') showToast("現在の作業状態をクラウドに保存しました", "success");
