@@ -1495,6 +1495,7 @@ input[type="submit"]:disabled:active {
                 feedbackHtml += `残基 ${m.position}: ${m.wt_amino_acid} ➔ ${m.mut_amino_acid} [${propChange}]<br>`;
               });
               feedbackHtml += `この物性変化が、タンパク質の3D構造や立体機能にどう影響するか観察してください。`;
+              feedbackHtml += `<span style="display:block; margin-top:4px; font-weight:normal; opacity:0.9;">※塩基配列から翻訳した番号と、PDB実測構造の残基番号は一致しない場合があります。下部のアミノ酸配列パネルで該当するアミノ酸の位置を確認してください。</span>`;
               
               const hintDiv = document.getElementById('mutation_payload_info');
               if (hintDiv) {
