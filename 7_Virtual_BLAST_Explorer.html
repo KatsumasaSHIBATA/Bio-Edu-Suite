@@ -2724,7 +2724,16 @@ function closeFeedbackForm() {
                 }
 
                 // 3. BLAST検索結果およびアライメントパネルの復元
-                if (state.currentResults && Array.isArray(state.currentResults) && state.currentResults.length > 0) {
+                const restoredCleanQuery = state.query
+                    ? state.query.split('\n').filter(line => !line.startsWith('>')).join('').toUpperCase().replace(/[^A-Z]/gi, '')
+                    : '';
+                const restoredIsProtein = restoredCleanQuery && typeof isProteinSequence === 'function' && isProteinSequence(restoredCleanQuery);
+
+                if (restoredIsProtein && state.ncbiLinkDisplay === 'block') {
+                    currentResults = [];
+                    if (typeof renderProteinGuidance === 'function') renderProteinGuidance(restoredCleanQuery.length);
+                    if (typeof updateNcbiDirectLink === 'function') updateNcbiDirectLink(restoredCleanQuery, true);
+                } else if (state.currentResults && Array.isArray(state.currentResults) && state.currentResults.length > 0) {
                     currentResults = state.currentResults;
                     if (typeof renderHitsTable === 'function') {
                         renderHitsTable();
@@ -2748,17 +2757,10 @@ function closeFeedbackForm() {
                     }
 
                     const linkPanel = document.getElementById('ncbiLinkPanel');
-                    if (linkPanel && state.query && state.ncbiLinkDisplay === 'block') {
-                        const q = state.query.split('\n').filter(line => !line.startsWith('>')).join('').toUpperCase().replace(/[^A-Z]/gi, '');
-                        if (q && typeof updateNcbiDirectLink === 'function') {
-                            updateNcbiDirectLink(q, typeof isProteinSequence === 'function' ? isProteinSequence(q) : false);
+                    if (linkPanel && restoredCleanQuery && state.ncbiLinkDisplay === 'block') {
+                        if (typeof updateNcbiDirectLink === 'function') {
+                            updateNcbiDirectLink(restoredCleanQuery, false);
                         }
-                    }
-                } else if (state.ncbiLinkDisplay === 'block' && state.query) {
-                    const q = state.query.split('\n').filter(line => !line.startsWith('>')).join('').toUpperCase().replace(/[^A-Z]/gi, '');
-                    if (q && typeof isProteinSequence === 'function' && isProteinSequence(q)) {
-                        if (typeof renderProteinGuidance === 'function') renderProteinGuidance(q.length);
-                        if (typeof updateNcbiDirectLink === 'function') updateNcbiDirectLink(q, true);
                     }
                 }
                 setTimeout(() => { isHydrating = false; }, 350);
