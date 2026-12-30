@@ -1194,17 +1194,6 @@ input[type="submit"]:disabled:active {
             <span style="color: white;">Ⅱ. 検索結果 (Hits & Alignment)</span>
         </div>
         <div class="card-body" style="background:var(--bg-color); padding:15px;">
-        <!-- NCBI BLAST Progress Panel -->
-        <div id="blastProgressPanel" style="display: none; background: #ffffff; border: 1px solid #d1d5db; border-radius: 6px; padding: 14px 16px; margin-bottom: 15px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                <span id="blastProgressStatus" style="font-size: 12px; font-weight: bold; color: var(--primary);">検索準備中...</span>
-                <button type="button" class="btn btn-sm btn-secondary" onclick="cancelBlastSearch()" style="color: var(--danger); font-size: 11px; padding: 4px 8px; min-height: 28px;">中止してローカル検索</button>
-            </div>
-            <div style="width: 100%; height: 8px; background: #ecf0f1; border-radius: 4px; overflow: hidden;">
-                <div id="blastProgressBar" style="width: 0%; height: 100%; background: var(--phase-color); transition: width 0.3s ease;"></div>
-            </div>
-        </div>
-
             
             <div style="background:white; border:1px solid var(--border-color); border-radius:4px; overflow:hidden;">
                 <div style="background:#f8f9fa; padding:10px 12px; font-size:13px; font-weight:bold; color:var(--primary); border-bottom:1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
@@ -1241,14 +1230,14 @@ input[type="submit"]:disabled:active {
 
             <div id="ncbiLinkPanel" style="display:none;">
                 <div class="external-link-panel" style="margin-top: 15px; background: #f8f9fa; border: 1px solid #d1d5db;">
-                    <p style="margin: 0 0 10px 0; font-size: 12px; color: var(--primary); line-height: 1.5;">
+                    <p id="ncbiLinkDesc" style="margin: 0 0 10px 0; font-size: 12px; color: var(--primary); line-height: 1.5;">
                         <svg class="svg-info btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                        このシミュレーターで原理を確認したら、全世界のDNAデータベース（nt）が蓄積された本物の<strong>NCBI BLAST</strong>で全地球の生物種と直接照合してみましょう。
+                        <span id="ncbiLinkDescText">このシミュレーターで原理を確認したら、全世界のDNAデータベース（nt）が蓄積された本物の<strong>NCBI BLAST</strong>で全地球の生物種と直接照合してみましょう。</span>
                     </p>
-                    <a id="ncbiDirectLink" href="#" style="text-decoration: none;">
+                    <a id="ncbiDirectLink" href="#" target="_blank" rel="noopener noreferrer" onclick="handleNcbiLinkClick(event)" style="text-decoration: none;">
                         <button type="button" class="btn btn-primary" style="font-size: 12px; padding: 8px 14px;">
                             <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                            NCBI BLAST (ntデータベース) で全地球データを検索
+                            <span id="ncbiDirectLinkLabel">NCBI BLAST (ntデータベース) で全地球データを検索</span>
                         </button>
                     </a>
                 </div>
@@ -1462,7 +1451,7 @@ input[type="submit"]:disabled:active {
             sortedDB.forEach((db, index) => {
                 const bg = index % 2 === 0 ? '#ffffff' : '#f8f9fa';
                 let idDisplay = db.id;
-                let idLink = idDisplay !== '-' ? `<a href="https://www.ncbi.nlm.nih.gov/search/all/?term=${encodeURIComponent(idDisplay)}" style="color:#2980b9; text-decoration:underline;">${idDisplay}</a>` : '-';
+                let idLink = idDisplay !== '-' ? `<a href="https://www.ncbi.nlm.nih.gov/search/all/?term=${encodeURIComponent(idDisplay)}" target="_blank" rel="noopener noreferrer" style="color:#2980b9; text-decoration:underline;">${idDisplay}</a>` : '-';
                 
                 let displayName = db.name;
                 if (db.gene && db.gene !== '-') {
@@ -1824,10 +1813,6 @@ input[type="submit"]:disabled:active {
         if (typeof window.saveApp7Session === "function") window.saveApp7Session();
     }
 
-    function handleEngineChange() {
-        // 後方互換性のための安全なダミー関数
-    }
-
     function smithWaterman(query, subject, match, mismatch, gap) {
         let m = query.length;
         let n = subject.length;
@@ -1912,20 +1897,122 @@ input[type="submit"]:disabled:active {
     }
 
     let currentResults = [];
+    let lastBlastQueryFull = "";
+    let lastBlastIsProtein = false;
+    const NCBI_URL_QUERY_LIMIT = 1500;
+
+    function isProteinSequence(seq) {
+        if (!seq) return false;
+        // IUPAC DNA曖昧コードにも存在しないアミノ酸固有文字 (E, F, I, L, P, Q) を含む場合はアミノ酸配列と判定
+        if (/[EFILPQ]/.test(seq)) return true;
+        // ATGCNU以外の文字が20%超を占める場合もアミノ酸配列と判定
+        const nonDnaCount = (seq.match(/[^ATGCNU]/g) || []).length;
+        return (nonDnaCount / seq.length) > 0.2;
+    }
+
+    function updateNcbiDirectLink(query, isProtein) {
+        lastBlastQueryFull = query || "";
+        lastBlastIsProtein = Boolean(isProtein);
+
+        const directLink = document.getElementById('ncbiDirectLink');
+        const descText = document.getElementById('ncbiLinkDescText');
+        const btnLabel = document.getElementById('ncbiDirectLinkLabel');
+        const linkPanel = document.getElementById('ncbiLinkPanel');
+        if (!directLink || !linkPanel) return;
+
+        const program = isProtein ? 'blastp' : 'blastn';
+        let url = `https://blast.ncbi.nlm.nih.gov/Blast.cgi?PROGRAM=${program}&PAGE_TYPE=BlastSearch&LINK_LOC=blasthome`;
+        if (query && query.length <= NCBI_URL_QUERY_LIMIT) {
+            url += '&QUERY=' + encodeURIComponent(query);
+        }
+        directLink.href = url;
+        directLink.target = '_blank';
+        directLink.rel = 'noopener noreferrer';
+
+        if (descText) {
+            if (isProtein) {
+                descText.innerHTML = '入力された<strong>アミノ酸配列</strong>を検出しました。全世界のタンパク質データベース（nr）が蓄積された本物の<strong>NCBI BLAST (blastp)</strong> で直接照合しましょう（クリック時に配列をクリップボードへ自動コピーします）。';
+            } else {
+                descText.innerHTML = 'このシミュレーターで原理を確認したら、全世界のDNAデータベース（nt）が蓄積された本物の<strong>NCBI BLAST (blastn)</strong> で全地球の生物種と直接照合してみましょう（クリック時に配列をクリップボードへ自動コピーします）。';
+            }
+        }
+        if (btnLabel) {
+            btnLabel.textContent = isProtein
+                ? 'NCBI BLAST (blastp / タンパク質データベース) で全地球データを検索'
+                : 'NCBI BLAST (ntデータベース) で全地球データを検索';
+        }
+        linkPanel.style.display = 'block';
+    }
+
+    function handleNcbiLinkClick() {
+        const rawInput = document.getElementById('queryInput') ? document.getElementById('queryInput').value : '';
+        const cleaned = lastBlastQueryFull || rawInput.split('\n').filter(line => !line.startsWith('>')).join('').toUpperCase().replace(/[^A-Z]/gi, '');
+        if (!cleaned) return;
+        const isLong = cleaned.length > NCBI_URL_QUERY_LIMIT;
+        const toastMsg = isLong
+            ? '配列が長いためクリップボードに自動コピーしました。開いたNCBI画面の入力欄に貼り付けて検索してください。'
+            : '配列をクリップボードにも自動コピーしました（新規タブでNCBI BLASTを開きます）。';
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(cleaned).then(() => {
+                showToast(toastMsg, 'info');
+            }).catch(() => {
+                if (isLong) showToast('新規タブでNCBI BLASTを開きます。配列は左の入力欄からコピーして貼り付けてください。', 'warning');
+            });
+        } else if (isLong) {
+            showToast('新規タブでNCBI BLASTを開きます。配列は左の入力欄からコピーして貼り付けてください。', 'warning');
+        }
+    }
+
+    function renderProteinGuidance(aaLen) {
+        const tbody = document.getElementById('hitsTableBody');
+        if (tbody) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--primary); padding: 20px; line-height: 1.7; white-space: normal;">
+                <strong>アミノ酸配列（${aaLen.toLocaleString()} aa）を検出しました。</strong><br>
+                <span style="color: var(--text-muted); font-size: 12px;">ローカルデータベースはDNA塩基配列専用のため、下のボタンから本家 <strong>NCBI BLAST (blastp / nrデータベース)</strong> で全地球のタンパク質データと直接照合してください。</span>
+            </td></tr>`;
+        }
+        const alnPanel = document.getElementById('alignmentPanel');
+        if (alnPanel) {
+            alnPanel.style.display = 'none';
+            alnPanel.innerHTML = '';
+        }
+        const exportCsvBtn = document.getElementById('exportHitsCsvBtn');
+        const copyHitsBtn = document.getElementById('copyHitsBtn');
+        if (exportCsvBtn) exportCsvBtn.disabled = true;
+        if (copyHitsBtn) copyHitsBtn.disabled = true;
+    }
 
     function runVirtualBlast() {
         let rawInput = document.getElementById('queryInput').value;
-        let query = rawInput.split('\n').filter(line => !line.startsWith('>')).join('').toUpperCase().replace(/[^A-Z]/gi, '');
+        let fullQuery = rawInput.split('\n').filter(line => !line.startsWith('>')).join('').toUpperCase().replace(/[^A-Z]/gi, '');
 
         if (!localDB || localDB.length === 0) {
             loadAllCombinedDB(true);
         }
 
-        if (!query || query.length < 5) {
-            showToast("解析を実行するには最低5塩基以上のDNA塩基配列を入力してください。", "error");
+        if (!fullQuery || fullQuery.length < 5) {
+            showToast("解析を実行するには最低5文字以上の塩基配列またはアミノ酸配列を入力してください。", "error");
             return;
         }
-        
+
+        // アミノ酸配列を検出した場合は本家NCBI BLAST (blastp) 連携モードへ自動切替
+        if (isProteinSequence(fullQuery)) {
+            currentResults = [];
+            renderProteinGuidance(fullQuery.length);
+            updateNcbiDirectLink(fullQuery, true);
+
+            const nowStr = Date.now().toString();
+            localStorage.setItem('bio_edu_last_user_edit', nowStr);
+            safeSessionSetItem('bio_edu_last_user_edit', nowStr);
+            if (typeof window.saveApp7Session === 'function') {
+                window.saveApp7Session();
+            }
+            showToast("アミノ酸配列を検出しました。下のボタンからNCBI BLAST (blastp) で検索できます。", "info");
+            return;
+        }
+
+        let query = fullQuery;
         if (query.length > 5000) {
             showToast("ブラウザのフリーズを防ぐため、先頭の5000塩基にトリミングして検索します。", "warning");
             query = query.substring(0, 5000);
@@ -1951,14 +2038,7 @@ input[type="submit"]:disabled:active {
         renderHitsTable();
 
         // 本家NCBI BLAST公式ディープリンク連携ボタンのURL更新と表示
-        const directLink = document.getElementById('ncbiDirectLink');
-        if (directLink) {
-            directLink.href = 'https://blast.ncbi.nlm.nih.gov/Blast.cgi?PROGRAM=blastn&PAGE_TYPE=BlastSearch&LINK_LOC=blasthome&QUERY=' + encodeURIComponent(query);
-        }
-        const linkPanel = document.getElementById('ncbiLinkPanel');
-        if (linkPanel) {
-            linkPanel.style.display = 'block';
-        }
+        updateNcbiDirectLink(fullQuery, false);
 
         const runBtn = document.getElementById('runBlastBtn');
         const originalBtnHtml = `<svg class="btn-icon" style="width: 16px; height: 16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg> 解析を実行`;
@@ -1978,7 +2058,6 @@ input[type="submit"]:disabled:active {
         if (typeof window.saveApp7Session === 'function') {
             window.saveApp7Session();
         }
-        (()=>{})();
         showToast("解析が完了しました（全生物種 照合完了）");
     }
 
@@ -2137,7 +2216,7 @@ input[type="submit"]:disabled:active {
                 <p style="color: #ecf0f1; margin-bottom: 8px;">
                     <svg class="svg-info btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #2ecc71;"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg> 相同性が非常に高く、この塩基配列は <strong style="font-style:italic; color: #3498db;">${res.name}</strong> である可能性が極めて高いです。
                 </p>
-                <a href="https://www.ncbi.nlm.nih.gov/search/all/?term=${encodeURIComponent(res.id)}" style="text-decoration:none;">
+                <a href="https://www.ncbi.nlm.nih.gov/search/all/?term=${encodeURIComponent(res.id)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
                     <button type="button" class="btn btn-sm btn-secondary" style="font-size: 11px; padding: 4px 10px;">
                         <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M21 3l-9 9M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg> NCBIでこのAccession (${res.id}) を参照
                     </button>
@@ -2158,7 +2237,7 @@ input[type="submit"]:disabled:active {
         });
         let finalCsv = `# Source: App_7_Virtual_BLAST_Explorer\n# Timestamp: ${new Date().toISOString()}\n` + csvContent;
         const bom = new Uint8Array([0xEF, 0xBB, 0xBF]); // Excel文字化け防止用BOM
-        const blob = new Blob(['\uFEFF' + bom, finalCsv], { type: 'text/csv;charset=utf-8;' });
+        const blob = new Blob([bom, finalCsv], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.setAttribute("href", url);
@@ -2484,10 +2563,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 });
-    function cancelBlastSearch() {
-        // 後方互換性のための安全な関数
-    }
-
 
     // --- ご意見箱（Googleフォーム）への動的パラメータ付き遷移 ---
     // Googleフォーム アプリ内モーダル開閉関数 (濃紺コンテキスト維持)
@@ -2673,16 +2748,17 @@ function closeFeedbackForm() {
                     }
 
                     const linkPanel = document.getElementById('ncbiLinkPanel');
-                    if (linkPanel) {
-                        if (state.ncbiLinkHtml) linkPanel.innerHTML = state.ncbiLinkHtml;
-                        linkPanel.style.display = state.ncbiLinkDisplay || 'none';
-                        const directLink = document.getElementById('ncbiDirectLink');
-                        if (directLink && state.query) {
-                            const q = state.query.split('\n').filter(line => !line.startsWith('>')).join('').toUpperCase().replace(/[^A-Z]/gi, '');
-                            if (q) {
-                                directLink.href = 'https://blast.ncbi.nlm.nih.gov/Blast.cgi?PROGRAM=blastn&PAGE_TYPE=BlastSearch&LINK_LOC=blasthome&QUERY=' + encodeURIComponent(q);
-                            }
+                    if (linkPanel && state.query && state.ncbiLinkDisplay === 'block') {
+                        const q = state.query.split('\n').filter(line => !line.startsWith('>')).join('').toUpperCase().replace(/[^A-Z]/gi, '');
+                        if (q && typeof updateNcbiDirectLink === 'function') {
+                            updateNcbiDirectLink(q, typeof isProteinSequence === 'function' ? isProteinSequence(q) : false);
                         }
+                    }
+                } else if (state.ncbiLinkDisplay === 'block' && state.query) {
+                    const q = state.query.split('\n').filter(line => !line.startsWith('>')).join('').toUpperCase().replace(/[^A-Z]/gi, '');
+                    if (q && typeof isProteinSequence === 'function' && isProteinSequence(q)) {
+                        if (typeof renderProteinGuidance === 'function') renderProteinGuidance(q.length);
+                        if (typeof updateNcbiDirectLink === 'function') updateNcbiDirectLink(q, true);
                     }
                 }
                 setTimeout(() => { isHydrating = false; }, 350);
