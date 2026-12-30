@@ -35,6 +35,24 @@ TARGET_HTML_FILES = [
     "Morphological_Evolution_Lab.html",
 ]
 
+CUSTOM_PERSISTENCE_13 = {
+    "4_Sanger_Trace_Editor.html",
+    "5_DNA_Alignment_Studio.html",
+    "6_Alignment_Print_Studio.html",
+    "7_Virtual_BLAST_Explorer.html",
+    "8_Phylogenetic_Tree_Builder.html",
+    "9_Morphometrics_Studio.html",
+    "10_integrative_taxonomy_studio.html",
+    "11_Comparative_Variant_Analyzer.html",
+    "12_Statistical_Genetics_Lab.html",
+    "13_Central_Dogma_Simulator.html",
+    "14_Protein_Structure_Explorer.html",
+    "Human_Evolution_Lab.html",
+    "Morphological_Evolution_Lab.html",
+}
+# React useEffect で全state変更を即時同期するため pagehide 必須対象から除外する画面
+PAGEHIDE_EXEMPT_APPS = {"Human_Evolution_Lab.html"}
+
 PERMANENT_ASSETS = {
     "arm.jpg",
     "skull.jpg",
@@ -51,7 +69,7 @@ FORBIDDEN_TERMS = [
     (r"細胞性免疫", "「細胞性免疫」→ 削除語（自然免疫と獲得免疫の協調へ）"),
     (r"(?:体)?液性免疫", "「液性免疫/体液性免疫」→ 削除語（自然免疫と獲得免疫の協調へ）"),
     (r"血漿", "「血漿」→「血しょう」"),
-    (r"攪乱", "「攪乱」→「かく乱」"),
+    (r"[攪撹]乱", "「攪乱/撹乱」→「かく乱」"),
     (r"胚[囊嚢]", "「胚囊/胚嚢」→「胚のう」"),
     (r"1D配列", "「1D配列」→「塩基配列 / アミノ酸配列」"),
 ]
@@ -156,8 +174,11 @@ def scan_html_file(filepath: Path):
         if emojis:
             findings.append((line_no, "Gate2:絵文字", f"絵文字残存: {' '.join(emojis)}", raw_lines[line_no - 1][:80]))
 
-        if "<svg" not in stripped and re.search(r"<(?:button|span|div|a|input|select)[^>]*?\stitle=", stripped):
+        if "<svg" not in stripped and re.search(r"<(?:h[1-6]|p|label|li|th|td|button|span|div|a|input|select)[^>]*?\stitle=", stripped):
             findings.append((line_no, "Gate2:title属性", "data-tooltip未移行のtitle属性", raw_lines[line_no - 1][:80]))
+
+        if re.search(r"【根拠：[^】]*】\s*</strong>\s*<br", stripped):
+            findings.append((line_no, "Gate2:根拠<br>", "【根拠：〇〇】</strong>直後の<br>禁止（§6.1）", raw_lines[line_no - 1][:80]))
 
         if re.search(r"(?<![a-zA-Z0-9_.\$])alert\s*\(", stripped):
             findings.append((line_no, "Gate2:alert", "ネイティブ alert() の使用", raw_lines[line_no - 1][:80]))
@@ -165,6 +186,9 @@ def scan_html_file(filepath: Path):
         for forbidden in ["onSnapshot", "bio_edu_request_save", "beforeunload"]:
             if forbidden in stripped:
                 findings.append((line_no, "Gate4:通信/イベント", f"禁止キーワード: {forbidden}", raw_lines[line_no - 1][:80]))
+
+        if re.search(r"['\"]unload['\"]|\bonunload\b", stripped):
+            findings.append((line_no, "Gate4:通信/イベント", "禁止イベント: unload（§7.3）", raw_lines[line_no - 1][:80]))
 
     for req_cls in ["sidebar", "main-wrapper", "header-container", "footer"]:
         if f'class="{req_cls}"' not in raw_content and f" {req_cls}" not in raw_content:
@@ -175,9 +199,34 @@ def scan_html_file(filepath: Path):
         current_v = ver_m.group(0) if ver_m else "表記なし"
         findings.append((0, "Gate3:フッター版数", f"版数不一致: {current_v} (期待値: v38.2)", "フッター表記"))
 
-    for req_id in ["confirmModal", "accountModal", "manualCloudSaveBtn", "manualCloudLoadBtn", "presetImportSection", "teacherPresetSection"]:
+    for req_id in [
+        "confirmModal",
+        "accountModal",
+        "modalLoggedOutView",
+        "modalLoggedInView",
+        "manualCloudSaveBtn",
+        "manualCloudLoadBtn",
+        "presetImportSection",
+        "teacherPresetSection",
+    ]:
         if f'id="{req_id}"' not in raw_content and f"id='{req_id}'" not in raw_content:
             findings.append((0, "Gate4:モーダル要素", f"必須要素 #{req_id} の欠落", "モーダル構造"))
+
+    if "pwa_updater.js" not in sanitized:
+        findings.append((0, "Gate4:PWA更新", "js/pwa_updater.js 未読込（§15.3）", "</body>直前の読込確認"))
+
+    if filepath.name in CUSTOM_PERSISTENCE_13:
+        m_flag = re.search(r"BIO_EDU_CUSTOM_PERSISTENCE\s*=\s*true", sanitized)
+        m_ws = re.search(r'<script\b[^>]*src="[^"]*(?:workspace_sync|session_workspace)\.js', sanitized)
+        if not m_flag:
+            findings.append((0, "Gate4:永続化宣言", "BIO_EDU_CUSTOM_PERSISTENCE = true 未宣言（§7.3）", "専用永続化13画面"))
+        elif m_ws and m_flag.start() > m_ws.start():
+            findings.append((0, "Gate4:永続化順序", "BIO_EDU_CUSTOM_PERSISTENCE が共通JS読込より後（§7.3）", "読込順序確認"))
+        for ev in ("bio_edu_cloud_synced", "bio_edu_preset_loaded"):
+            if ev not in sanitized:
+                findings.append((0, "Gate4:クラウド購読", f"{ev} リスナー未購読（§7.3 原則4）", "クラウド同期再描画"))
+        if filepath.name not in PAGEHIDE_EXEMPT_APPS and "pagehide" not in sanitized:
+            findings.append((0, "Gate4:退避経路", "pagehide 退避リスナー未検出（§7.3 原則3）", "遷移時自動退避"))
 
     return findings
 
