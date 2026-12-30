@@ -9,6 +9,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let baseMutMatrix = null;
     let baseVarMatrix = null;
+    let lastMutScatterData = null;
+    let lastVarScatterData = null;
+    let lastApp11Snapshot = null;
     const noiseSlider = document.getElementById("noise-slider");
     const noiseValueDisplay = document.getElementById("noise-value");
 
@@ -68,209 +71,63 @@ document.addEventListener("DOMContentLoaded", () => {
         return points;
     }
 
-    runBtn.addEventListener("click", () => {
-        const mutText = mutationInput.value;
-        const varText = variationInput.value;
-
-        if (!mutText || !varText) {
-            showSmartAlert("突然変異データと変異データの両方を入力してください。");
-            return;
-        }
-
-        const mutDataRaw = parseData(mutText);
-        const varDataRaw = parseData(varText);
-
-        if (mutDataRaw.length < 3 || varDataRaw.length < 3) {
-            showSmartAlert("Mantel検定を実行するには、少なくとも3個体以上のデータが必要です。");
-            return;
-        }
-
-        // サンプルIDによる内部結合（Inner Join）と欠損サンプルのアラート提示
-        const mutMap = new Map(mutDataRaw.map(d => [d.id, d.values]));
-        const varMap = new Map(varDataRaw.map(d => [d.id, d.values]));
-
-        const mutIds = new Set(mutMap.keys());
-        const varIds = new Set(varMap.keys());
-
-        const missingInVar = [...mutIds].filter(id => !varIds.has(id));
-        const missingInMut = [...varIds].filter(id => !mutIds.has(id));
-        const allMissing = [...new Set([...missingInVar, ...missingInMut])];
-
-        if (allMissing.length > 0) {
-            showSmartAlert(`以下のサンプルのデータが不足しているため解析から除外されました: ${allMissing.join(', ')}`);
-        }
-
-        const commonIds = [...mutIds].filter(id => varIds.has(id)).sort();
-
-        if (commonIds.length < 3) {
-            showSmartAlert(`共通する有効なサンプルが ${commonIds.length} 個しかありません。Mantel検定には少なくとも3個体以上の共通サンプルが必要です。`);
-            return;
-        }
-
-        const mutData = commonIds.map(id => mutMap.get(id));
-        const varData = commonIds.map(id => varMap.get(id));
-
-        try {
-            // --- 追加: 入力データのプロット ---
-            const mutScatterData = mutData.map(d => ({ x: d[0] || 0, y: d[1] || 0 }));
-            const mutCtx = document.getElementById("mutationChart").getContext("2d");
-            if (window.mutationChartInstance) window.mutationChartInstance.destroy();
-            window.mutationChartInstance = new Chart(mutCtx, {
-                type: 'scatter',
-                data: {
-                    datasets: [{
-                        label: '突然変異 (Genetic)',
-                        data: mutScatterData,
-                        backgroundColor: 'rgba(26, 188, 156, 0.8)',
-                        borderColor: '#1abc9c',
-                        pointRadius: 5
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        x: { title: { display: true, text: 'X 座標' } },
-                        y: { title: { display: true, text: 'Y 座標' } }
-                    }
+    function renderInputScatterCharts(mutScatterData, varScatterData) {
+        const mutCtx = document.getElementById("mutationChart").getContext("2d");
+        if (window.mutationChartInstance) window.mutationChartInstance.destroy();
+        window.mutationChartInstance = new Chart(mutCtx, {
+            type: 'scatter',
+            data: {
+                datasets: [{
+                    label: '突然変異 (Genetic)',
+                    data: mutScatterData,
+                    backgroundColor: 'rgba(26, 188, 156, 0.8)',
+                    borderColor: '#1abc9c',
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { title: { display: true, text: 'X 座標' } },
+                    y: { title: { display: true, text: 'Y 座標' } }
                 }
-            });
-
-            const varScatterData = varData.map(d => ({ x: d[0] || 0, y: d[1] || 0 }));
-            const varCtx = document.getElementById("variationChart").getContext("2d");
-            if (window.variationChartInstance) window.variationChartInstance.destroy();
-            window.variationChartInstance = new Chart(varCtx, {
-                type: 'scatter',
-                data: {
-                    datasets: [{
-                        label: '変異 (Morphological)',
-                        data: varScatterData,
-                        backgroundColor: 'rgba(230, 126, 34, 0.8)',
-                        borderColor: '#e67e22',
-                        pointRadius: 5
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        x: { title: { display: true, text: 'X 特徴量' } },
-                        y: { title: { display: true, text: 'Y 特徴量' } }
-                    }
-                }
-            });
-            // ---------------------------------
-
-            // 1. 距離マトリクスの計算
-            const mutMatrix = calculateEuclideanDistanceMatrix(mutData);
-            const varMatrix = calculateEuclideanDistanceMatrix(varData);
-
-            baseMutMatrix = mutMatrix;
-            baseVarMatrix = varMatrix;
-
-            if (noiseSlider) {
-                noiseSlider.value = 0;
-                if (noiseValueDisplay) noiseValueDisplay.textContent = "0";
             }
+        });
 
-            updateMantelChartAndR();
-
-            // 4. 解析完了時に画面下部へスムーススクロール
-            setTimeout(() => {
-                resultArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }, 100);
-
-        } catch (error) {
-            console.error(error);
-            showSmartAlert("解析中にエラーが発生しました。データフォーマットを確認してください。");
-        }
-    });
-
-    if (noiseSlider) {
-        noiseSlider.addEventListener("input", (e) => {
-            if (noiseValueDisplay) noiseValueDisplay.textContent = e.target.value;
-            updateMantelChartAndR();
+        const varCtx = document.getElementById("variationChart").getContext("2d");
+        if (window.variationChartInstance) window.variationChartInstance.destroy();
+        window.variationChartInstance = new Chart(varCtx, {
+            type: 'scatter',
+            data: {
+                datasets: [{
+                    label: '変異 (Morphological)',
+                    data: varScatterData,
+                    backgroundColor: 'rgba(230, 126, 34, 0.8)',
+                    borderColor: '#e67e22',
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { title: { display: true, text: 'X 特徴量' } },
+                    y: { title: { display: true, text: 'Y 特徴量' } }
+                }
+            }
         });
     }
 
-    function updateMantelChartAndR() {
-        if (!baseMutMatrix || !baseVarMatrix) return;
-        
-        const noiseLevel = noiseSlider ? parseInt(noiseSlider.value, 10) : 0;
-        const N = baseMutMatrix.length;
-        
-        let maxVar = 0;
-        for (let i = 0; i < N; i++) {
-            for (let j = 0; j < N; j++) {
-                if (baseVarMatrix[i][j] > maxVar) maxVar = baseVarMatrix[i][j];
-            }
-        }
-        
-        const noisedVarMatrix = [];
-        for (let i = 0; i < N; i++) {
-            noisedVarMatrix[i] = [];
-            for (let j = 0; j < N; j++) {
-                if (i === j) {
-                    noisedVarMatrix[i][j] = 0;
-                } else if (j < i) {
-                    const base = baseVarMatrix[i][j];
-                    const noise = (Math.random() - 0.5) * 2 * (maxVar * (noiseLevel / 100));
-                    noisedVarMatrix[i][j] = Math.max(0, base + noise);
-                }
-            }
-        }
-        for (let i = 0; i < N; i++) {
-            for (let j = i + 1; j < N; j++) {
-                noisedVarMatrix[i][j] = noisedVarMatrix[j][i];
-            }
-        }
-
-        // 2. Mantel相関係数の再計算
-        const r = calculateMantelCorrelation(baseMutMatrix, noisedVarMatrix);
+    function renderMantelView(r, noiseLevel, scatterData) {
         mantelRDisplay.textContent = r.toFixed(4);
-        
-        document.getElementById("mantel-placeholder").style.display = "none";
+
+        const placeholder = document.getElementById("mantel-placeholder");
+        if (placeholder) placeholder.style.display = "none";
         resultArea.style.display = "block";
 
-        // 3. 散布図データ抽出
-        const scatterData = extractPairs(baseMutMatrix, noisedVarMatrix);
-        
-        // --- 外れ値検出 (線形回帰による残差から) ---
-        let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
-        const len = scatterData.length;
-        if (len > 1) {
-            for (let i = 0; i < len; i++) {
-                sumX += scatterData[i].x;
-                sumY += scatterData[i].y;
-                sumXY += scatterData[i].x * scatterData[i].y;
-                sumXX += scatterData[i].x * scatterData[i].x;
-            }
-            const meanX = sumX / len;
-            const meanY = sumY / len;
-            const slope = (sumXX - len * meanX * meanX === 0) ? 0 : (sumXY - len * meanX * meanY) / (sumXX - len * meanX * meanX);
-            const intercept = meanY - slope * meanX;
-
-            let residuals = [];
-            for (let i = 0; i < len; i++) {
-                const predictedY = slope * scatterData[i].x + intercept;
-                const resid = scatterData[i].y - predictedY;
-                residuals.push(resid);
-                scatterData[i]._resid = resid;
-            }
-            const meanResid = residuals.reduce((a,b)=>a+b, 0) / len;
-            const varResid = residuals.reduce((a,b)=>a + Math.pow(b - meanResid, 2), 0) / len;
-            const stdResid = Math.sqrt(varResid);
-
-            const threshold = stdResid * 1.5;
-            for (let i = 0; i < len; i++) {
-                scatterData[i].isOutlier = Math.abs(scatterData[i]._resid) > threshold;
-            }
-        } else {
-            for (let i = 0; i < len; i++) scatterData[i].isOutlier = false;
-        }
-        
         const bgColors = scatterData.map(d => d.isOutlier ? 'rgba(231, 76, 60, 0.9)' : 'rgba(142, 68, 173, 0.8)');
         const borderColors = scatterData.map(d => d.isOutlier ? '#c0392b' : '#8e44ad');
         const radii = scatterData.map(d => d.isOutlier ? 7 : 5);
@@ -328,6 +185,228 @@ document.addEventListener("DOMContentLoaded", () => {
         // 動的観察ポイント（ダイナミック・フィードバック）の更新
         updateMantelDynamicInsight(r, noiseLevel, scatterData);
     }
+
+    function executeAnalysis({ silent = false } = {}) {
+        const mutText = mutationInput.value;
+        const varText = variationInput.value;
+
+        if (!mutText || !varText) {
+            if (!silent) showSmartAlert("突然変異データと変異データの両方を入力してください。");
+            return false;
+        }
+
+        const mutDataRaw = parseData(mutText);
+        const varDataRaw = parseData(varText);
+
+        if (mutDataRaw.length < 3 || varDataRaw.length < 3) {
+            if (!silent) showSmartAlert("Mantel検定を実行するには、少なくとも3個体以上のデータが必要です。");
+            return false;
+        }
+
+        // サンプルIDによる内部結合（Inner Join）と欠損サンプルのアラート提示
+        const mutMap = new Map(mutDataRaw.map(d => [d.id, d.values]));
+        const varMap = new Map(varDataRaw.map(d => [d.id, d.values]));
+
+        const mutIds = new Set(mutMap.keys());
+        const varIds = new Set(varMap.keys());
+
+        const missingInVar = [...mutIds].filter(id => !varIds.has(id));
+        const missingInMut = [...varIds].filter(id => !mutIds.has(id));
+        const allMissing = [...new Set([...missingInVar, ...missingInMut])];
+
+        if (allMissing.length > 0 && !silent) {
+            showSmartAlert(`以下のサンプルのデータが不足しているため解析から除外されました: ${allMissing.join(', ')}`);
+        }
+
+        const commonIds = [...mutIds].filter(id => varIds.has(id)).sort();
+
+        if (commonIds.length < 3) {
+            if (!silent) showSmartAlert(`共通する有効なサンプルが ${commonIds.length} 個しかありません。Mantel検定には少なくとも3個体以上の共通サンプルが必要です。`);
+            return false;
+        }
+
+        const mutData = commonIds.map(id => mutMap.get(id));
+        const varData = commonIds.map(id => varMap.get(id));
+
+        try {
+            // --- 追加: 入力データのプロット ---
+            const mutScatterData = mutData.map(d => ({ x: d[0] || 0, y: d[1] || 0 }));
+            const varScatterData = varData.map(d => ({ x: d[0] || 0, y: d[1] || 0 }));
+            lastMutScatterData = mutScatterData;
+            lastVarScatterData = varScatterData;
+            renderInputScatterCharts(mutScatterData, varScatterData);
+            // ---------------------------------
+
+            // 1. 距離マトリクスの計算
+            const mutMatrix = calculateEuclideanDistanceMatrix(mutData);
+            const varMatrix = calculateEuclideanDistanceMatrix(varData);
+
+            baseMutMatrix = mutMatrix;
+            baseVarMatrix = varMatrix;
+
+            if (noiseSlider) {
+                noiseSlider.value = 0;
+                if (noiseValueDisplay) noiseValueDisplay.textContent = "0";
+            }
+
+            updateMantelChartAndR();
+
+            // 4. 解析完了時に画面下部へスムーススクロール（復元時はスキップ）
+            if (!silent) {
+                setTimeout(() => {
+                    resultArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 100);
+            }
+            return true;
+        } catch (error) {
+            console.error(error);
+            if (!silent) showSmartAlert("解析中にエラーが発生しました。データフォーマットを確認してください。");
+            return false;
+        }
+    }
+
+    runBtn.addEventListener("click", () => {
+        executeAnalysis({ silent: false });
+    });
+
+    if (noiseSlider) {
+        noiseSlider.addEventListener("input", (e) => {
+            if (noiseValueDisplay) noiseValueDisplay.textContent = e.target.value;
+            updateMantelChartAndR();
+        });
+    }
+
+    function updateMantelChartAndR() {
+        if (!baseMutMatrix || !baseVarMatrix) return;
+
+        const noiseLevel = noiseSlider ? parseInt(noiseSlider.value, 10) : 0;
+        const N = baseMutMatrix.length;
+
+        let maxVar = 0;
+        for (let i = 0; i < N; i++) {
+            for (let j = 0; j < N; j++) {
+                if (baseVarMatrix[i][j] > maxVar) maxVar = baseVarMatrix[i][j];
+            }
+        }
+
+        const noisedVarMatrix = [];
+        for (let i = 0; i < N; i++) {
+            noisedVarMatrix[i] = [];
+            for (let j = 0; j < N; j++) {
+                if (i === j) {
+                    noisedVarMatrix[i][j] = 0;
+                } else if (j < i) {
+                    const base = baseVarMatrix[i][j];
+                    const noise = (Math.random() - 0.5) * 2 * (maxVar * (noiseLevel / 100));
+                    noisedVarMatrix[i][j] = Math.max(0, base + noise);
+                }
+            }
+        }
+        for (let i = 0; i < N; i++) {
+            for (let j = i + 1; j < N; j++) {
+                noisedVarMatrix[i][j] = noisedVarMatrix[j][i];
+            }
+        }
+
+        // 2. Mantel相関係数の再計算
+        const r = calculateMantelCorrelation(baseMutMatrix, noisedVarMatrix);
+
+        // 3. 散布図データ抽出
+        const scatterData = extractPairs(baseMutMatrix, noisedVarMatrix);
+
+        // --- 外れ値検出 (線形回帰による残差から) ---
+        let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+        const len = scatterData.length;
+        if (len > 1) {
+            for (let i = 0; i < len; i++) {
+                sumX += scatterData[i].x;
+                sumY += scatterData[i].y;
+                sumXY += scatterData[i].x * scatterData[i].y;
+                sumXX += scatterData[i].x * scatterData[i].x;
+            }
+            const meanX = sumX / len;
+            const meanY = sumY / len;
+            const slope = (sumXX - len * meanX * meanX === 0) ? 0 : (sumXY - len * meanX * meanY) / (sumXX - len * meanX * meanX);
+            const intercept = meanY - slope * meanX;
+
+            let residuals = [];
+            for (let i = 0; i < len; i++) {
+                const predictedY = slope * scatterData[i].x + intercept;
+                const resid = scatterData[i].y - predictedY;
+                residuals.push(resid);
+                scatterData[i]._resid = resid;
+            }
+            const meanResid = residuals.reduce((a,b)=>a+b, 0) / len;
+            const varResid = residuals.reduce((a,b)=>a + Math.pow(b - meanResid, 2), 0) / len;
+            const stdResid = Math.sqrt(varResid);
+
+            const threshold = stdResid * 1.5;
+            for (let i = 0; i < len; i++) {
+                scatterData[i].isOutlier = Math.abs(scatterData[i]._resid) > threshold;
+            }
+        } else {
+            for (let i = 0; i < len; i++) scatterData[i].isOutlier = false;
+        }
+
+        renderMantelView(r, noiseLevel, scatterData);
+
+        if (N <= 80 && lastMutScatterData && lastVarScatterData) {
+            lastApp11Snapshot = {
+                mutScatterData: lastMutScatterData,
+                varScatterData: lastVarScatterData,
+                baseMutMatrix: baseMutMatrix,
+                baseVarMatrix: baseVarMatrix,
+                noiseLevel: noiseLevel,
+                r: r,
+                scatterData: scatterData
+            };
+        } else {
+            lastApp11Snapshot = null;
+        }
+
+        if (!window.isHydrating && typeof window.saveApp11Session === 'function') {
+            window.saveApp11Session();
+        }
+    }
+
+    window.getApp11AnalysisSnapshot = () => lastApp11Snapshot;
+
+    window.renderApp11FromSnapshot = (snap) => {
+        if (
+            !snap ||
+            !Array.isArray(snap.mutScatterData) ||
+            !Array.isArray(snap.varScatterData) ||
+            !Array.isArray(snap.baseMutMatrix) ||
+            !Array.isArray(snap.baseVarMatrix) ||
+            !Array.isArray(snap.scatterData) ||
+            typeof snap.r !== 'number' ||
+            isNaN(snap.r)
+        ) {
+            return false;
+        }
+        try {
+            const noiseLevel = typeof snap.noiseLevel === 'number' ? snap.noiseLevel : 0;
+            lastMutScatterData = snap.mutScatterData;
+            lastVarScatterData = snap.varScatterData;
+            baseMutMatrix = snap.baseMutMatrix;
+            baseVarMatrix = snap.baseVarMatrix;
+            lastApp11Snapshot = snap;
+
+            if (noiseSlider) {
+                noiseSlider.value = noiseLevel;
+                if (noiseValueDisplay) noiseValueDisplay.textContent = String(noiseLevel);
+            }
+
+            renderInputScatterCharts(snap.mutScatterData, snap.varScatterData);
+            renderMantelView(snap.r, noiseLevel, snap.scatterData);
+            return true;
+        } catch (err) {
+            console.warn('[App11] Snapshot render failed:', err);
+            return false;
+        }
+    };
+
+    window.runApp11AnalysisSilent = () => executeAnalysis({ silent: true });
 
     // ==========================================
     // Dynamic Insight Logic (絵文字ゼロ・学術レポート仕様)

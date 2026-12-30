@@ -1623,11 +1623,16 @@ function closeFeedbackForm() {
                 return;
             }
 
+            const analysisSnapshot = (isExecuted && typeof window.getApp11AnalysisSnapshot === 'function')
+                ? window.getApp11AnalysisSnapshot()
+                : null;
+
             const state = {
                 savedAt: Date.now(),
                 mutationData: mutVal,
                 variationData: varVal,
-                isExecuted: isExecuted
+                isExecuted: isExecuted,
+                analysisSnapshot: analysisSnapshot
             };
 
             sessionStorage.setItem(AUTOSAVE_KEY, JSON.stringify(state));
@@ -1666,10 +1671,16 @@ function closeFeedbackForm() {
 
             app11HydratedOnce = true;
 
-            // 3. 解析実行済みだった場合は、単一実行でグラフとMantel検定を完全再描画
+            // 3. 解析実行済みだった場合は、保存済みスナップショットから描画関数のみを非破壊再駆動（§7.3 原則3）
             if (state.isExecuted && runBtn && !runBtn.disabled) {
-                runBtn.click();
-                if (typeof showToast === 'function') {
+                let restored = false;
+                if (state.analysisSnapshot && typeof window.renderApp11FromSnapshot === 'function') {
+                    restored = window.renderApp11FromSnapshot(state.analysisSnapshot);
+                }
+                if (!restored && typeof window.runApp11AnalysisSilent === 'function') {
+                    restored = window.runApp11AnalysisSilent();
+                }
+                if (restored && typeof showToast === 'function') {
                     showToast('前回の比較変異解析データを復元しました', 'info');
                 }
             }

@@ -4134,8 +4134,8 @@ function closeFeedbackForm() {
     window.addEventListener('pagehide', saveApp10Session);
 
     // 画面遷移・復帰時の発火保証
-    window.addEventListener('pageshow', () => {
-        setTimeout(restoreApp10Session, 60);
+    window.addEventListener('pageshow', (e) => {
+        if (e.persisted) setTimeout(restoreApp10Session, 60);
     });
     window.addEventListener('load', () => {
         setTimeout(restoreApp10Session, 120);

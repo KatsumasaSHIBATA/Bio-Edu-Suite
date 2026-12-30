@@ -1495,7 +1495,8 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             const handleVisibility = () => { if (document.visibilityState === 'hidden') saveMorphoSession(); };
             const handlePageHide = () => { saveMorphoSession(); };
-            const handlePageShow = () => {
+            const handlePageShow = (e) => {
+                if (!e || !e.persisted) return;
                 const savedData = sessionStorage.getItem('bio_edu_workspace_evolution_lab');
                 if (savedData && !window.isResetting) {
                     try {
