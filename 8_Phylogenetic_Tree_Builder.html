@@ -2485,11 +2485,14 @@ window.confirmDataReset = function() {
     window.saveApp8Session = saveApp8Session;
     window.restoreApp8Session = restoreApp8Session;
     window.restoreWorkspace = restoreApp8Session;
+    window.addEventListener('pagehide', saveApp8Session);
+    window.addEventListener('bio_edu_preset_loaded', restoreApp8Session);
     window.addEventListener('pageshow', (e) => {
         if (e.persisted) setTimeout(restoreApp8Session, 60);
     });
 })();
 </script>
 
+  <script src="js/pwa_updater.js"></script>
 </body>
 </html>

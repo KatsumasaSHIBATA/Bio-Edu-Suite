@@ -1283,10 +1283,10 @@ input[type="submit"]:disabled:active {
 
                     ・対象物の「位置（座標上のズレ）」を排除するためです。<br>
                     ・すべてのサンプルの重心を原点 (0, 0) に移動させることで、純粋な「形」だけを比較する準備が整います。<br>
-                    <strong style="margin-top: 8px;">【根拠：重心サイズ (Centroid Size)】</strong><br>
+                    <strong style="margin-top: 8px;">【根拠：重心サイズ (Centroid Size)】</strong>
                     ・各ランドマークから重心までの距離の二乗和の平方根です。<br>
                     ・カメラの距離による「見かけの大きさ」の違いを排除するため、すべての座標をこの値で割り、大きさを数学的に「1」に統一します。<br>
-                    <strong style="margin-top: 8px;">【根拠：SVD (特異値分解) による回転】</strong><br>
+                    <strong style="margin-top: 8px;">【根拠：SVD (特異値分解) による回転】</strong>
                     ・2つの形が最もピッタリ重なる（プロクラステス距離が最小になる）回転角度を計算します。<br>
                     ・適当に回すのではなく、線形代数の「カブシュ・アルゴリズム」を用いることで、数学的に唯一の「最適解」を一瞬で導き出しています。
                 </div>
@@ -4162,5 +4162,6 @@ window.confirmDataReset = function() {
 };
 </script>
 
+  <script src="js/pwa_updater.js"></script>
 </body>
 </html>
