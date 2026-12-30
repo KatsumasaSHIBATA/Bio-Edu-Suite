@@ -1981,12 +1981,7 @@ function closeFeedbackForm() {
         safeSessionSetItem(SESSION_WORKSPACE_KEY, serialized);
       } catch(e) { console.warn('Failed to save sessionStorage', e); }
 
-      // ダッシュボード固有：状態変更時に即時クラウド同期（window.saveCurrentWorkspace が存在する場合は優先して即時同期キック）
-      if (typeof window.saveCurrentWorkspace === 'function') {
-        window.saveCurrentWorkspace();
-      } else {
-        import('./auth_sync.js').then(module => module.saveCurrentWorkspace()).catch(e => console.warn('Sync dispatch error:', e));
-      }
+      // Local Fortress原則: 自動クラウド通信は行わず、ローカル保存（localStorage / sessionStorage）のみで完結させる（クラウド同期は手動ボタン実行時のみ）
     }
 
     function generateBaseId() {

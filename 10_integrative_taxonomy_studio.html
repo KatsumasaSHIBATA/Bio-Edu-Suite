@@ -1853,20 +1853,29 @@ input[type="submit"]:disabled:active {
         const normA = normalizeId(nameA);
         const normB = normalizeId(nameB);
         if (normA === normB) return true;
-        
+
         // 8桁日付+6桁時刻のID部分（例: 20260920153043）を抽出して突合
         const idA = normA.match(/\d{8}\d{6}/);
         const idB = normB.match(/\d{8}\d{6}/);
         if (idA && idB && idA[0] === idB[0]) return true;
 
-        // 生物名（shortLabel）部分を抽出して突合
+        // 個体・条件修飾子（[...] / (...) 等: 例 ヒト[自分の腕], ウシ(サンプルA)）が異なる場合は別サンプルとして誤結線を防ぐ
+        const extractQual = (s) => {
+            const m = String(s).match(/[\[\(（［]([^\]\)）］]+)[\]\)）］]/);
+            return m ? m[1].replace(/[\s_\-]/g, '').toLowerCase() : '';
+        };
+        const qualA = extractQual(nameA);
+        const qualB = extractQual(nameB);
+        if (qualA !== qualB) return false;
+
+        // 生物名（shortLabel）部分の完全一致を優先突合
         const shortA = normalizeId(getShortLabel(nameA));
         const shortB = normalizeId(getShortLabel(nameB));
         if (shortA && shortB && shortA === shortB) return true;
 
-        // 前方一致・内包判定
-        if (normA.length > 3 && normB.length > 3) {
-            if (normA.includes(normB) || normB.includes(normA)) return true;
+        // 修飾子なしの和名省略揺れ（例: コウモリ ⇔ ナミチスイコウモリ）のみ4文字以上の後方境界一致で許容
+        if (!qualA && !qualB && shortA.length >= 4 && shortB.length >= 4) {
+            if (shortA.endsWith(shortB) || shortB.endsWith(shortA)) return true;
         }
         return false;
     }

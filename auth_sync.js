@@ -389,7 +389,7 @@ function sanitizeSessionMap(rawSessionObj) {
     cleaned[safeKey] = val;
   });
 
-  if (getUtf8ByteSize(JSON.stringify(cleaned)) > 850000) {
+  if (!_skipSizeTruncationForMaster && getUtf8ByteSize(JSON.stringify(cleaned)) > 850000) {
     const dsKey = 'bio_edu_workspace_dashboard_samples';
     if (cleaned[dsKey]) {
       try {
@@ -408,6 +408,79 @@ function sanitizeSessionMap(rawSessionObj) {
   }
 
   return cleaned;
+}
+
+// [CHUNK_STORAGE_V1] マスター課題発行時は .ab1 / 画像を縮減せずチャンク分割で安全配布する
+let _skipSizeTruncationForMaster = false;
+
+function splitStringByUtf8Bytes(str, maxBytes = 680000) {
+  const chunks = [];
+  let start = 0;
+  const len = str.length;
+  while (start < len) {
+    let end = Math.min(len, start + Math.floor(maxBytes / 4));
+    if (end < len) {
+      let lo = end;
+      let hi = Math.min(len, start + maxBytes);
+      while (lo < hi) {
+        const mid = Math.ceil((lo + hi) / 2);
+        const safeMid = (mid < len && str.charCodeAt(mid - 1) >= 0xD800 && str.charCodeAt(mid - 1) <= 0xDBFF)
+          ? mid - 1
+          : mid;
+        if (safeMid <= lo) break;
+        if (getUtf8ByteSize(str.slice(start, safeMid)) <= maxBytes) {
+          lo = safeMid;
+        } else {
+          hi = safeMid - 1;
+        }
+      }
+      end = lo;
+    }
+    if (end <= start) end = Math.min(len, start + 1);
+    if (end < len && str.charCodeAt(end - 1) >= 0xD800 && str.charCodeAt(end - 1) <= 0xDBFF) {
+      end = Math.max(start + 1, end - 1);
+    }
+    chunks.push(str.slice(start, end));
+    start = end;
+  }
+  return chunks;
+}
+
+function requestPresetOverwriteConfirm(cleanCode, existingCount) {
+  return new Promise((resolve) => {
+    const prev = document.getElementById('bioEduPresetConfirmOverlay');
+    if (prev) prev.remove();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'bioEduPresetConfirmOverlay';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.72);display:flex;align-items:center;justify-content:center;z-index:2147483647;padding:16px;';
+
+    const dialog = document.createElement('div');
+    dialog.style.cssText = 'background:#ffffff;color:#1e293b;max-width:440px;width:100%;border-radius:12px;padding:20px 22px;box-shadow:0 20px 40px rgba(0,0,0,0.35);font-family:sans-serif;line-height:1.6;';
+    dialog.innerHTML = `
+      <div style="font-size:16px;font-weight:700;margin-bottom:8px;color:#0f172a;">課題データの上書き確認</div>
+      <div style="font-size:13.5px;color:#334155;margin-bottom:18px;">
+        現在このブラウザには <strong>${existingCount}件</strong> のサンプルデータが保存されています。<br>
+        課題コード「<strong>${cleanCode}</strong>」を読み込むと、現在の作業データが上書きされます。続行しますか？
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" id="bioEduPresetCancelBtn" style="padding:8px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;cursor:pointer;font-size:13px;font-weight:600;">キャンセル</button>
+        <button type="button" id="bioEduPresetOkBtn" style="padding:8px 14px;border-radius:8px;border:none;background:#2563eb;color:#ffffff;cursor:pointer;font-size:13px;font-weight:600;">上書きして読込</button>
+      </div>
+    `;
+    overlay.appendChild(dialog);
+    document.body.appendChild(overlay);
+
+    const cleanup = (result) => {
+      overlay.remove();
+      resolve(result);
+    };
+    overlay.querySelector('#bioEduPresetCancelBtn').addEventListener('click', () => cleanup(false));
+    overlay.querySelector('#bioEduPresetOkBtn').addEventListener('click', () => cleanup(true));
+    overlay.addEventListener('click', (ev) => {
+      if (ev.target === overlay) cleanup(false);
+    });
+  });
 }
 
 export async function registerMasterPreset(taskCode, payload) {
@@ -454,7 +527,12 @@ export async function registerMasterPreset(taskCode, payload) {
     }
 
     const sanitizedPayload = JSON.parse(JSON.stringify(basePayload));
-    sanitizedPayload.sessionData = sanitizeSessionMap(freshSessionSnap);
+    try {
+      _skipSizeTruncationForMaster = true;
+      sanitizedPayload.sessionData = sanitizeSessionMap(freshSessionSnap);
+    } finally {
+      _skipSizeTruncationForMaster = false;
+    }
 
     if (sanitizedPayload.samples && sanitizedPayload.sessionData['bio_edu_workspace_dashboard_samples']) {
       delete sanitizedPayload.samples;
@@ -463,20 +541,80 @@ export async function registerMasterPreset(taskCode, payload) {
       delete sanitizedPayload.traces;
     }
 
+    // 教員向け発行サマリー集計（サンプル数 / .ab1件数 / アプリ⑦DB種数）
+    let sampleCount = 0;
+    let traceCount = 0;
+    let app7DbCount = 0;
+    try {
+      const dsRaw = sanitizedPayload.sessionData['bio_edu_workspace_dashboard_samples'];
+      if (dsRaw) {
+        const dsArr = JSON.parse(dsRaw);
+        if (Array.isArray(dsArr)) {
+          sampleCount = dsArr.length;
+          dsArr.forEach((s) => {
+            if (s && Array.isArray(s.traces)) {
+              traceCount += s.traces.filter((t) => t && t.data && t.data.length > 0).length;
+            }
+          });
+        }
+      }
+    } catch (e) {}
+    try {
+      const app7Raw = sanitizedPayload.sessionData['bio_edu_autosave_app7_full'];
+      if (app7Raw) {
+        const app7Obj = JSON.parse(app7Raw);
+        if (app7Obj && Array.isArray(app7Obj.localDB)) {
+          app7DbCount = app7Obj.localDB.length;
+        }
+      }
+    } catch (e) {}
+
+    const createdAt = Date.now();
     const taskData = {
       taskCode: cleanCode,
       payload: sanitizedPayload,
       creatorRoom: currentRoomCode || "",
       creatorId: currentParticipantId || "",
-      createdAt: Date.now()
+      createdAt: createdAt
     };
 
     const globalDocRef = doc(db, "master_tasks", cleanCode);
-    await setDoc(globalDocRef, taskData);
+    const totalSingleDocBytes = getUtf8ByteSize(JSON.stringify(taskData));
+    let chunkNote = "";
+
+    if (totalSingleDocBytes <= 750000) {
+      await setDoc(globalDocRef, taskData);
+    } else {
+      const serializedPayload = JSON.stringify(sanitizedPayload);
+      const chunks = splitStringByUtf8Bytes(serializedPayload, 680000);
+      const chunkPrefix = `${cleanCode}__CHUNK_`;
+      for (let i = 0; i < chunks.length; i++) {
+        const chunkRef = doc(db, "master_tasks", `${chunkPrefix}${i}`);
+        await setDoc(chunkRef, {
+          parentTaskCode: cleanCode,
+          chunkIndex: i,
+          chunkCount: chunks.length,
+          chunk: chunks[i],
+          createdAt: createdAt
+        });
+      }
+      const manifestData = {
+        taskCode: cleanCode,
+        chunked: true,
+        chunkCount: chunks.length,
+        chunkPrefix: chunkPrefix,
+        totalBytes: getUtf8ByteSize(serializedPayload),
+        creatorRoom: currentRoomCode || "",
+        creatorId: currentParticipantId || "",
+        createdAt: createdAt
+      };
+      await setDoc(globalDocRef, manifestData);
+      chunkNote = ` / ${chunks.length}分割保存`;
+    }
 
     if (tEl) tEl.value = '';
     if (typeof showToast === 'function') {
-      showToast(`課題「${cleanCode}」をクラウドに登録・発行しました`, "success");
+      showToast(`課題「${cleanCode}」を発行しました（サンプル:${sampleCount}件 / .ab1:${traceCount}件 / アプリ⑦DB:${app7DbCount}種${chunkNote}）`, "success");
     }
     if (typeof closeAccountSettings === 'function') closeAccountSettings();
   } catch (e) {
@@ -504,7 +642,7 @@ function applySessionMapToBrowser(sessionSource, remoteTime) {
     const restoredKey = k.replace(/__dot__/g, '.');
     const val = typeof merged[k] === 'string' ? merged[k] : JSON.stringify(merged[k]);
     if (val !== undefined && val !== null && val !== "") {
-      sessionStorage.setItem(restoredKey, val);
+      try { sessionStorage.setItem(restoredKey, val); } catch (e) { console.warn('sessionStorage quota warning:', restoredKey, e); }
       if (restoredKey === 'bio_edu_workspace_dashboard_samples') {
         try { localStorage.setItem('bio_edu_samples', val); } catch (e) {}
       } else if (restoredKey === 'bio_edu_workspace_app4' || restoredKey === 'bio_edu_autosave_app7_full') {
@@ -560,11 +698,44 @@ export async function importMasterPreset(taskCode) {
     const snap = await getDoc(globalTaskRef);
 
     if (snap.exists()) {
+      let existingSampleCount = 0;
+      try {
+        const existingRaw = sessionStorage.getItem('bio_edu_workspace_dashboard_samples') || localStorage.getItem('bio_edu_samples');
+        if (existingRaw) {
+          const parsedExisting = JSON.parse(existingRaw);
+          if (Array.isArray(parsedExisting)) existingSampleCount = parsedExisting.length;
+        }
+      } catch (e) {}
+
+      if (existingSampleCount > 0) {
+        const confirmed = await requestPresetOverwriteConfirm(cleanCode, existingSampleCount);
+        if (!confirmed) {
+          if (typeof showToast === 'function') showToast('課題の読込をキャンセルしました', 'info');
+          return;
+        }
+      }
+
       const data = snap.data();
       let payload = data.payload || data;
-      if (typeof payload === 'string') {
+      if (data.chunked === true && Number.isInteger(data.chunkCount) && data.chunkCount > 0) {
+        const prefix = data.chunkPrefix || `${cleanCode}__CHUNK_`;
+        const chunkPromises = [];
+        for (let i = 0; i < data.chunkCount; i++) {
+          chunkPromises.push(getDoc(doc(db, "master_tasks", `${prefix}${i}`)));
+        }
+        const chunkSnaps = await Promise.all(chunkPromises);
+        const parts = [];
+        for (let i = 0; i < chunkSnaps.length; i++) {
+          if (!chunkSnaps[i].exists()) {
+            throw new Error(`分割データ(${i + 1}/${data.chunkCount})が見つかりません`);
+          }
+          parts.push(chunkSnaps[i].data().chunk || "");
+        }
+        payload = JSON.parse(parts.join(""));
+      } else if (typeof payload === 'string') {
         try { payload = JSON.parse(payload); } catch (e) {}
       }
+
       if (payload) {
         if (payload.sequence && payload.appName && payload.appName === document.title) {
           const activeTextarea = document.querySelector('textarea.paste-area, textarea#dnaInput, textarea#chain-code-input, textarea#pasteArea, textarea#queryInput, input#pdbId');
@@ -580,7 +751,7 @@ export async function importMasterPreset(taskCode) {
 
         if (payload.samples && !sessionStorage.getItem('bio_edu_workspace_dashboard_samples')) {
           const sJson = JSON.stringify(payload.samples);
-          sessionStorage.setItem('bio_edu_workspace_dashboard_samples', sJson);
+          try { sessionStorage.setItem('bio_edu_workspace_dashboard_samples', sJson); } catch (e) {}
           try { localStorage.setItem('bio_edu_samples', sJson); } catch (e) {}
         }
 
