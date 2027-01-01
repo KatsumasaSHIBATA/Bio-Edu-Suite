@@ -418,6 +418,38 @@
       .qs-link-card, .qs-print-link { min-height: 48px; }
     }
 
+    .student-labs-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid #3498db;
+      border-radius: 8px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+    .qs-badge-lab { background: #3498db; }
+    details.quickstart-panel { padding: 0; overflow: hidden; }
+    details.quickstart-panel > summary.qs-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-height: 44px;
+    }
+    details.quickstart-panel > summary.qs-summary::-webkit-details-marker { display: none; }
+    details.quickstart-panel > summary.qs-summary:hover { background: #f8f9fa; }
+    .qs-summary-right { display: inline-flex; align-items: center; gap: 10px; }
+    .qs-chevron { transition: transform 0.2s ease; color: var(--text-muted); flex-shrink: 0; }
+    details.quickstart-panel[open] .qs-chevron { transform: rotate(180deg); }
+    .qs-body { padding: 0 24px 20px 24px; border-top: 1px solid #ecf0f1; padding-top: 16px; }
+    @media (max-width: 1024px) {
+      details.quickstart-panel > summary.qs-summary { min-height: 48px; }
+    }
+
     .teacher-only-block { display: none; }
     .teacher-only-block.is-unlocked { display: block; }
     .teacher-only-inline { display: none; }
@@ -1027,6 +1059,8 @@ input[type="submit"]:disabled:active {
     
     <div class="nav-header p3"><span class="nav-header-text">Phase 3: 形態ラボ</span></div>
     <a href="9_Morphometrics_Studio.html" class="nav-item p3"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 21h18L3 3z"/><path d="M7 21v-2M11 21v-2M15 21v-2"/></svg><span class="nav-text">⑨ Morphometrics Studio</span></a>
+    <a href="Morphological_Evolution_Lab.html" class="nav-item p3"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 21h18L3 3z"/><path d="M7 21v-2M11 21v-2M15 21v-2"/></svg><span class="nav-text">Morphological Evolution Lab</span></a>
+    <a href="Human_Evolution_Lab.html" class="nav-item p3"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 21h18L3 3z"/><path d="M7 21v-2M11 21v-2M15 21v-2"/></svg><span class="nav-text">Human Evolution Lab</span></a>
     
         <div class="nav-header p4"><span class="nav-header-text">Phase 4: 統合検証ルーム</span></div>
     <a href="10_integrative_taxonomy_studio.html" class="nav-item p4">
@@ -1109,17 +1143,73 @@ input[type="submit"]:disabled:active {
         </p>
       </div>
 
-      <section class="quickstart-panel" aria-label="他校教員向けクイックスタート">
+      <!-- 1. 生徒・一般開放エリア：専用3D計測ラボ＆配布マテリアル（常時表示） -->
+      <section class="student-labs-panel" aria-label="専用3D計測ラボおよび配布マテリアル">
         <div class="qs-header">
+          <div class="qs-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3498db" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 21h18L3 3z"/><path d="M7 21v-2M11 21v-2M15 21v-2"/></svg>
+            専用3D計測ラボ（生徒利用可・登録不要）
+          </div>
+          <span class="qs-header-badge">左サイドバー（Phase 3: 形態ラボ）からも直接開けます</span>
+        </div>
+        <p class="qs-subtitle">
+          授業でそのまま使える3D骨格・頭骨の比較計測アプリです。取得した計測比率CSVは Investigation Dashboard やアプリ⑩へ持ち込めます。
+        </p>
+        <div class="qs-grid" style="margin-top: 14px;">
+          <a href="Morphological_Evolution_Lab.html" class="qs-link-card">
+            <span class="qs-badge qs-badge-lab">3D形態ラボ</span>
+            <span class="qs-link-title">
+              <span>Morphological Evolution Lab（前肢骨格）</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg>
+            </span>
+            <p class="qs-link-desc">カモメ・コウモリ・シャチ・ロバ・ヒト・オオサンショウウオの3D前肢骨格を比較計測し、手羽先や自分の腕のデータと比率化します。</p>
+          </a>
+          <a href="Human_Evolution_Lab.html" class="qs-link-card">
+            <span class="qs-badge qs-badge-lab">3D頭骨ラボ</span>
+            <span class="qs-link-title">
+              <span>Human Evolution Lab（人類進化）</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg>
+            </span>
+            <p class="qs-link-desc">現生人類・化石人類・類人猿の3D頭骨モデルと自分の横顔写真から、キャンパー顔角や脳頭蓋・顔面頭蓋の比率を計測します。</p>
+          </a>
+        </div>
+
+        <div class="qs-print-bar">
+          <span class="qs-print-label">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            印刷・配布マテリアル（A4印刷・授業投影対応）:
+          </span>
+          <a href="./print_materials/BioEdu%E3%83%81%E3%83%A9%E3%82%B7%EF%BC%88%E3%82%A2%E3%83%97%E3%83%AA14%E3%83%BBPDB%E5%A4%A7%E5%9B%B3%E9%91%91%E7%89%88%EF%BC%89.html" target="_blank" rel="noopener noreferrer" class="qs-print-link" data-tooltip="授業配布・学会展示に使えるPDB 48種の立体構造図鑑チラシを開きます">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            アプリ⑭ PDB大図鑑チラシ（48種・A4両面）
+          </a>
+          <a href="./print_materials/BioEdu%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9%E3%82%B7%E3%83%BC%E3%83%88%EF%BC%88%E5%8D%B0%E5%88%B7%E5%AF%BE%E5%BF%9C%EF%BC%89.html" target="_blank" rel="noopener noreferrer" class="qs-print-link" data-tooltip="全アプリの操作・連携リファレンスシートを開きます">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Bio-Edu リファレンスシート（印刷対応）
+          </a>
+          <a href="./print_materials/%E7%89%B9%E5%88%A5%E5%9B%9E_%E3%82%B9%E3%83%A9%E3%82%A4%E3%83%88%E3%82%99_Hb%E8%A7%A3%E6%9E%90%E3%81%A8%E5%93%BA%E4%B9%B3%E9%A1%9E%E7%B3%BB%E7%B5%B1%E6%A8%B9.html" target="_blank" rel="noopener noreferrer" class="qs-print-link teacher-only-inline" data-tooltip="1-Bパックと連動した授業投影用スライドを開きます">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            特別回スライド：Hb解析と哺乳類系統樹
+          </a>
+        </div>
+      </section>
+
+      <!-- 2. 他校教員・初回体験向け5分クイックスタート（通常時は折りたたみ、#quickstart 遷移で自動展開） -->
+      <details id="quickstart" class="quickstart-panel" aria-label="他校教員向けクイックスタート">
+        <summary class="qs-summary">
           <div class="qs-title">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1abc9c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
             はじめての5分クイックスタート（他校の先生方・初回体験向け）
           </div>
-          <span class="qs-header-badge">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="20 6 9 17 4 12"/></svg>
-            アカウント登録不要・ブラウザ完結
-          </span>
-        </div>
+          <div class="qs-summary-right">
+            <span class="qs-header-badge">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="20 6 9 17 4 12"/></svg>
+              アカウント登録不要・ブラウザ完結
+            </span>
+            <svg class="qs-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </summary>
+        <div class="qs-body">
         <p class="qs-subtitle">
           アカウント登録やインストールは不要です。授業準備なしですぐ試せる標準教材と、ダウンロード型の定番パックを用途別にお選びいただけます。
         </p>
@@ -1167,7 +1257,7 @@ input[type="submit"]:disabled:active {
               <span>3Dタンパク質構造探索（アプリ⑭）</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg>
             </span>
-            <p class="qs-link-desc">PDB IDを入力するだけで立体構造を3D操作。下のPDB大図鑑チラシ（48種）と組み合わせれば、スマホ1台で即授業に導入できます。</p>
+            <p class="qs-link-desc">PDB IDを入力するだけで立体構造を3D操作。上のPDB大図鑑チラシ（48種）と組み合わせれば、スマホ1台で即授業に導入できます。</p>
           </a>
         </div>
 
@@ -1203,26 +1293,8 @@ input[type="submit"]:disabled:active {
             </a>
           </div>
         </div>
-
-        <div class="qs-print-bar">
-          <span class="qs-print-label">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-            印刷・配布マテリアル（A4印刷・授業投影対応）:
-          </span>
-          <a href="./print_materials/BioEdu%E3%83%81%E3%83%A9%E3%82%B7%EF%BC%88%E3%82%A2%E3%83%97%E3%83%AA14%E3%83%BBPDB%E5%A4%A7%E5%9B%B3%E9%91%91%E7%89%88%EF%BC%89.html" class="qs-print-link" data-tooltip="授業配布・学会展示に使えるPDB 48種の立体構造図鑑チラシを開きます">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            アプリ⑭ PDB大図鑑チラシ（48種・A4両面）
-          </a>
-          <a href="./print_materials/BioEdu%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9%E3%82%B7%E3%83%BC%E3%83%88%EF%BC%88%E5%8D%B0%E5%88%B7%E5%AF%BE%E5%BF%9C%EF%BC%89.html" class="qs-print-link" data-tooltip="全アプリの操作・連携リファレンスシートを開きます">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            Bio-Edu リファレンスシート（印刷対応）
-          </a>
-          <a href="./print_materials/%E7%89%B9%E5%88%A5%E5%9B%9E_%E3%82%B9%E3%83%A9%E3%82%A4%E3%83%88%E3%82%99_Hb%E8%A7%A3%E6%9E%90%E3%81%A8%E5%93%BA%E4%B9%B3%E9%A1%9E%E7%B3%BB%E7%B5%B1%E6%A8%B9.html" class="qs-print-link teacher-only-inline" data-tooltip="1-Bパックと連動した授業投影用スライドを開きます">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-            特別回スライド：Hb解析と哺乳類系統樹
-          </a>
         </div>
-      </section>
+      </details>
 
       <section id="teacherGateNotice" class="teacher-gate-notice" aria-label="教員モード専用エリア案内">
         <div class="teacher-gate-header">
@@ -1234,7 +1306,7 @@ input[type="submit"]:disabled:active {
         </p>
         <div class="teacher-gate-actions">
           <button type="button" class="btn btn-primary" onclick="openAccountSettings(); triggerHapticFeedback();">ルーム・教員モード接続を開く</button>
-          <a href="https://github.com/KatsumasaSHIBATA/Bio-Edu-Suite#readme" class="btn btn-secondary" data-tooltip="GitHubのREADME（他校教員向けクイックスタート・教員モード手順）を開きます">GitHub README で手順を見る</a>
+          <a href="https://github.com/KatsumasaSHIBATA/Bio-Edu-Suite#readme" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-tooltip="GitHubのREADME（他校教員向けクイックスタート・教員モード手順）を開きます">GitHub README で手順を見る</a>
         </div>
       </section>
 
@@ -2069,8 +2141,8 @@ window.confirmDataReset = function() {
     }
     const isTeacher = localStorage.getItem('bio_edu_participant_id')?.toUpperCase().startsWith("TEACHER");
     const msg = isTeacher 
-      ? "【確認】ルームを解散し、すべての生徒のデータおよびローカルデータを初期化して退出しますか？\nこの操作は取り消せません。" 
-      : "【確認】自分のクラウドデータおよびローカルデータを初期化し、ルームから退出しますか？\nこの操作は取り消せません。";
+      ? "ルームを解散し、すべての生徒のデータおよびローカルデータを初期化して退出しますか？\nこの操作は取り消せません。" 
+      : "自分のクラウドデータおよびローカルデータを初期化し、ルームから退出しますか？\nこの操作は取り消せません。";
 
     const showConf = typeof window.showConfirm === 'function' ? window.showConfirm : (typeof showConfirm === 'function' ? showConfirm : window.confirm);
     
@@ -2119,6 +2191,18 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 window.addEventListener('storage', syncTeacherLabPacksGate);
 window.addEventListener('bio_edu_cloud_synced', syncTeacherLabPacksGate);
+
+function syncQuickstartHash() {
+    if (window.location.hash === '#quickstart') {
+        const qs = document.getElementById('quickstart');
+        if (qs) {
+            qs.open = true;
+            qs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+}
+document.addEventListener('DOMContentLoaded', syncQuickstartHash);
+window.addEventListener('hashchange', syncQuickstartHash);
 </script>
 
   <script src="js/pwa_updater.js"></script>

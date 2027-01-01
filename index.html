@@ -946,6 +946,58 @@ input[type="submit"]:disabled:active {
 .file-chip .btn-remove-chip:hover { color: var(--danger); }
 .marker-badge-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .marker-tag { font-size: 10px; font-weight: bold; background: #e8f8f5; color: #16a085; border: 1px solid #a3e4d7; border-radius: 3px; padding: 1px 5px; }
+.intro-banner {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--phase-color);
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  font-size: 13px;
+  color: var(--text-main);
+}
+.intro-banner-body {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  line-height: 1.5;
+}
+.intro-banner-link {
+  color: #16a085;
+  font-weight: bold;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.intro-banner-link:hover {
+  text-decoration: underline;
+}
+.intro-banner-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  flex-shrink: 0;
+  padding: 0;
+}
+.intro-banner-close:hover {
+  background: #f4f6f7;
+  color: var(--primary);
+}
+@media (max-width: 1024px) {
+  .intro-banner-close { min-width: 48px; min-height: 48px; }
+}
 </style>
 
   <!-- PWA起動時ルーティング（State Restoration - ガイドライン第7.3項） -->
@@ -1054,6 +1106,8 @@ input[type="submit"]:disabled:active {
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 21h18L3 3z"/><path d="M7 21v-2M11 21v-2M15 21v-2"/></svg>
         <span class="nav-text">⑨ Morphometrics Studio</span>
       </a>
+      <a href="Morphological_Evolution_Lab.html" class="nav-item p3"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 21h18L3 3z"/><path d="M7 21v-2M11 21v-2M15 21v-2"/></svg><span class="nav-text">Morphological Evolution Lab</span></a>
+      <a href="Human_Evolution_Lab.html" class="nav-item p3"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 21h18L3 3z"/><path d="M7 21v-2M11 21v-2M15 21v-2"/></svg><span class="nav-text">Human Evolution Lab</span></a>
       
           <div class="nav-header p4"><span class="nav-header-text">Phase 4: 統合検証ルーム</span></div>
     <a href="10_integrative_taxonomy_studio.html" class="nav-item p4">
@@ -1135,6 +1189,16 @@ input[type="submit"]:disabled:active {
     </div> 
 
     <div class="content-area">
+
+      <div id="firstVisitBanner" class="intro-banner" role="region" aria-label="はじめての方向け案内">
+        <div class="intro-banner-body">
+          <span>はじめての方・他校の先生へ：登録不要で試せる「5分クイックスタート」と教材パック・3Dラボをご用意しています。</span>
+          <a href="lab_packs.html#quickstart" class="intro-banner-link" onclick="try{localStorage.removeItem('bio_suite_last_app');}catch(e){}">クイックスタートを開く →</a>
+        </div>
+        <button type="button" class="intro-banner-close" onclick="dismissIntroBanner(); triggerHapticFeedback();" aria-label="案内を閉じる" data-tooltip="この案内を非表示にする">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
 
       <div class="action-header">
         <div style="display: flex; align-items: center; gap: 12px;">
@@ -1565,8 +1629,28 @@ input[type="submit"]:disabled:active {
       });
     }
 
+    function initIntroBanner() {
+      const banner = document.getElementById('firstVisitBanner');
+      if (!banner) return;
+      try {
+        if (localStorage.getItem('bio_edu_hide_intro_banner') !== 'true') {
+          banner.style.display = 'flex';
+        }
+      } catch (e) {
+        banner.style.display = 'flex';
+      }
+    }
+    function dismissIntroBanner() {
+      const banner = document.getElementById('firstVisitBanner');
+      if (banner) banner.style.display = 'none';
+      try {
+        localStorage.setItem('bio_edu_hide_intro_banner', 'true');
+      } catch (e) {}
+    }
+
     window.onload = async () => {
       initTooltips();
+      initIntroBanner();
       window.name = 'bio_edu_dashboard';
       setupDropZone();
       loadSamples();
@@ -3124,8 +3208,8 @@ window.confirmDataReset = function() {
     }
     const isTeacher = localStorage.getItem('bio_edu_participant_id')?.toUpperCase().startsWith("TEACHER");
     const msg = isTeacher 
-      ? "【確認】ルームを解散し、すべての生徒のデータおよびローカルデータを初期化して退出しますか？\nこの操作は取り消せません。" 
-      : "【確認】自分のクラウドデータおよびローカルデータを初期化し、ルームから退出しますか？\nこの操作は取り消せません。";
+      ? "ルームを解散し、すべての生徒のデータおよびローカルデータを初期化して退出しますか？\nこの操作は取り消せません。" 
+      : "自分のクラウドデータおよびローカルデータを初期化し、ルームから退出しますか？\nこの操作は取り消せません。";
 
     const showConf = typeof window.showConfirm === 'function' ? window.showConfirm : (typeof showConfirm === 'function' ? showConfirm : window.confirm);
     

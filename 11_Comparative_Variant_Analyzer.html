@@ -1057,6 +1057,8 @@ input[type="submit"]:disabled:active {
       <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 21h18L3 3z"/><path d="M7 21v-2M11 21v-2M15 21v-2"/></svg>
       <span class="nav-text">⑨ Morphometrics Studio</span>
     </a>
+    <a href="Morphological_Evolution_Lab.html" class="nav-item p3"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 21h18L3 3z"/><path d="M7 21v-2M11 21v-2M15 21v-2"/></svg><span class="nav-text">Morphological Evolution Lab</span></a>
+    <a href="Human_Evolution_Lab.html" class="nav-item p3"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 21h18L3 3z"/><path d="M7 21v-2M11 21v-2M15 21v-2"/></svg><span class="nav-text">Human Evolution Lab</span></a>
 
         <div class="nav-header p4"><span class="nav-header-text">Phase 4: 統合検証ルーム</span></div>
     <a href="10_integrative_taxonomy_studio.html" class="nav-item p4">
@@ -2067,8 +2069,8 @@ window.confirmDataReset = function() {
     }
     const isTeacher = localStorage.getItem('bio_edu_participant_id')?.toUpperCase().startsWith("TEACHER");
     const msg = isTeacher 
-      ? "【確認】ルームを解散し、すべての生徒のデータおよびローカルデータを初期化して退出しますか？\nこの操作は取り消せません。" 
-      : "【確認】自分のクラウドデータおよびローカルデータを初期化し、ルームから退出しますか？\nこの操作は取り消せません。";
+      ? "ルームを解散し、すべての生徒のデータおよびローカルデータを初期化して退出しますか？\nこの操作は取り消せません。" 
+      : "自分のクラウドデータおよびローカルデータを初期化し、ルームから退出しますか？\nこの操作は取り消せません。";
 
     const showConf = typeof window.showConfirm === 'function' ? window.showConfirm : (typeof showConfirm === 'function' ? showConfirm : window.confirm);
     
