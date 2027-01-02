@@ -51,7 +51,7 @@ UIテキスト、ラベル、プレースホルダー、`.rationale-text`、`.be
 ## **3. テーマカラー規格**（CSS変数定義: `docs/templates_ref.md` §2）
 
 * **共通**: `--primary:#2c3e50`, `--secondary:#34495e`, `--bg-color:#f0f3f4`, `--card-bg:#ffffff`, `--text-main:#2c3e50`, `--text-muted:#7f8c8d`, `--border-color:#bdc3c7`, `--success:#27ae60`, `--danger:#e74c3c`, `--warning:#f39c12`。
-* **フェーズカラー (`--phase-color`)**: Phase 1 & 2 `#1abc9c` / Phase 3 `#3498db` / Phase 4 `#8e44ad` / Phase 5 `#e74c3c` / Phase 6 `#e67e22` / Extra `#f1c40f`。
+* **フェーズカラー (`--phase-color`)**: Phase 1 & 2 `#1abc9c` / Phase 3 `#3498db`（ホバー `#2980b9`：`⑨ Morphometrics Studio`・`Morphological_Evolution_Lab.html`・`Human_Evolution_Lab.html`） / Phase 4 `#8e44ad` / Phase 5 `#e74c3c` / Phase 6 `#e67e22` / Extra `#f1c40f`（`lab_packs.html`）。なお、`Morphological_Evolution_Lab.html` / `Human_Evolution_Lab.html` は旧 Extra 所属から Phase 3（青）へ統合済みであり、2Dデジタイザ全画面モードの計測値点灯表示のみ暗背景上の視認性維持のため `#f1c40f` 固定とする。
 
 ---
 
@@ -67,7 +67,7 @@ UIテキスト、ラベル、プレースホルダー、`.rationale-text`、`.be
 
 ## **5. 共通レイアウトとグローバル・ドロワー（Peg Menu）規格**（雛形: `docs/templates_ref.md` §3）
 
-* **単一エコシステム**: 内部遷移の `target="_blank"` とアプリ独自「戻る」ボタンを禁止し、全画面共通のグローバルヘッダー・ドロワー・フッターへ統一する（`<body class="dashboard-mode">` / `<body class="app-mode">` 切替）。
+* **単一エコシステム**: 内部遷移の `target="_blank"` とアプリ独自「戻る」ボタンを禁止し、全画面共通のグローバルヘッダー・ドロワー・フッターへ統一する（`<body class="dashboard-mode">` / `<body class="app-mode">` 切替）。ただし、`lab_packs.html` 内の印刷用HTML（`./print_materials/`）・授業スライドおよび外部リンク（GitHub README 等）は作業状態保護のため `target="_blank" rel="noopener noreferrer"` を必須とする。
 * **ヘッダー右側スロット**: `#accountBtn` 1ボタンのみ配置（768px以下はアイコンのみ縮小）。ヘッダー内への `[?]` や `.version-badge` 配置は禁止（版数はフッターへ集約）。
 * **Peg Menu絶対仕様**:
   1. フルードヘッダー（`max-width` 撤廃）＋PC（`min-width: 1025px`）左余白 `60px`。
@@ -75,6 +75,9 @@ UIテキスト、ラベル、プレースホルダー、`.rationale-text`、`.be
   3. 閉鎖時（幅60px）の全アイコン中心を **左端から30px** に厳密統一。
   4. 区切り線は共通の `rgba(255,255,255,0.05)` とし、閉鎖時は透明化、展開時のみ表示（先頭見出しは枠線なし）。
   5. タブレット縦・スマホ（`max-width: 1024px`）はドロワーを `left: -280px` へ完全隠蔽し、ヘッダー左端の `.mobile-hamburger` で開閉する。ナビテキストにはアプリ番号（①〜⑭）を明記する。
+  6. **Phase 3 形態ラボ常設配置**: `Morphological_Evolution_Lab.html` および `Human_Evolution_Lab.html` は `Phase 3: 形態ラボ`（`nav-item p3`、テーマカラー `#3498db` / `#2980b9`）に所属し、全18画面サイドバーの「⑨ Morphometrics Studio」直下に常設配置する。
+* **`lab_packs.html` 3層構成とリンク保護**: ページ内は ①**生徒開放エリア**（`Morphological_Evolution_Lab.html` / `Human_Evolution_Lab.html` への3Dラボ導線＋配布マテリアル一覧：常時表示）、②**折りたたみ5分クイックスタート（`#quickstart`）**（通常時は折りたたみ、`#quickstart` ハッシュ遷移時は自動展開＆スクロール）、③**教員専用エリア（`TEACHER-*`）**（`#teacherGateNotice`＋`.teacher-only-block`／`.teacher-only-inline` によるソフトゲート）の3層構成とし、印刷用HTML・スライド・外部リンクへ `target="_blank" rel="noopener noreferrer"` を必須適用する。
+* **`index.html` 初回案内バー**: ダッシュボード上部に非侵入型の初回案内バー（`#firstVisitBanner`、`lab_packs.html#quickstart` への導線付き）を配置し、「閉じる」押下時は `localStorage: bio_edu_hide_intro_banner`（`'true'`）を保存して非表示状態を保持する。
 
 ---
 
@@ -201,7 +204,7 @@ UIテキスト、ラベル、プレースホルダー、`.rationale-text`、`.be
 ## **16. 教育的シミュレーション・分野別専用UX規格**
 
 * **5大UX基本原則**: ①ソフトな足場掛け（ハードブロック禁止）、②動的解釈パネル、③ブラッシング＆リンキング、④What-If仮説検証、⑤Progressive UI/UX（カセット方式）。
-* **16.1 2Dデジタイザ（Fluid Digitizer UX）**: 初期未選択 → 部位ボタン（A/B/C）押下で自動全画面（`z-[99999]`、独立全画面ボタン禁止） → ツールバー右寄せ → プロット完了時に数値を黄色点滅（`#f1c40f` / `animate-pulse`） → 数値タップで純粋数値コピー＋全画面自動復帰＆点滅停止 → クリアで初期化復帰。
+* **16.1 2Dデジタイザ（Fluid Digitizer UX）**: 初期未選択 → 部位ボタン（A/B/C）押下で自動全画面（`z-[99999]`、独立全画面ボタン禁止） → ツールバー右寄せ → プロット完了時に数値を黄色点滅（`#f1c40f` / `animate-pulse`：Phase 3青テーマ統合後も暗背景上の視認性維持のため `#f1c40f` 固定） → 数値タップで純粋数値コピー＋全画面自動復帰＆点滅停止 → クリアで初期化復帰。
 * **16.2 3Dタンパク質可視化（Trans-Surface）**: ワンクリック「半透明表面」モードで、半透明分子表面＋内部不透明リボンを複合描画し、リガンド・DNA・突然変異部位を不透明Sphere/Stickで透過強調する。
 * **16.3 環境メタデータ動的カラーマッピング＆学術凡例**: ⑩で環境TSVによるタングルグラム/PCA動的着色、絵文字フリー凡例（`<circle r="5">`＋11px太字）、宿主-寄生虫表と環境メタデータのハイブリッド自動判別を実装する。
 
